@@ -412,9 +412,11 @@
     .mosaic-btn:focus-visible .mosaic-cap { opacity: 1; transform: none; }
   }
 
-  /* 손가락으로 보는 화면에서는 캡션을 은은하게 늘 얹어 둡니다. */
+  /* 손가락으로 보는 화면에서는 캡션을 은은하게 늘 얹어 두고,
+     아래 캡션 줄은 겹치지 않도록 비웁니다. */
   @media (hover: none) {
     .mosaic-cap { opacity: 1; transform: none; padding-top: 24px; }
+    .mosaic-foot .hero-cap { display: none; }
   }
 
   /* 모자이크 아래 작은 캡션·팔레트 바 */
@@ -433,6 +435,10 @@
   .mosaic-foot .deck-palette { margin: 0; }
 
   @media (max-width: 680px) {
+    .hero {
+      align-items: flex-start;
+      padding-top: clamp(16px, 3vh, 30px);
+    }
     .hero-mosaic {
       --gap: 9px;
       --row: clamp(112px, 32vw, 210px);
