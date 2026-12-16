@@ -661,6 +661,11 @@
     display: block;
     width: 100%;
     height: auto;
+    /* 로드되기 전에도 자리를 잡아 두어 레이아웃이 튀지 않게 합니다.
+       실제 비율은 이미지가 로드되는 순간 naturalWidth/Height로 덮어씁니다. */
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #f3f3f3;
   }
 
   @media (max-width: 560px) {
@@ -706,11 +711,26 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* ── 스크롤 페이드 인 ───────────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .reveal.is-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
   [hidden] { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
+    .reveal,
+    .reveal.is-in { opacity: 1 !important; transform: none !important; }
   }
 </style>
 </head>
@@ -905,6 +925,100 @@ function heroSentence(hero) {
   return [head, tail].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }
 
+/* ── 스크롤 페이드 인 ──────────────────────────────────────
+   .reveal 로 시작해 화면에 들어오면 .is-in 을 붙입니다.
+   갤러리 카드는 창을 root로, 라이트박스 안 디테일 샷은
+   스크롤되는 .lightbox 를 root로 따로 지켜봅니다. */
+const REVEAL_STAGGER = 60;   // 연달아 보이는 항목 사이의 미세한 시차 (ms)
+let pageObserver = null;
+let lightboxObserver = null;
+
+function makeRevealObserver(root, rootMargin) {
+  const observer = new IntersectionObserver((entries) => {
+    const ready = [];
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      if (!revealImgReady(entry.target)) return;   // 이미지 크기가 정해지기 전에는 기다립니다.
+      ready.push(entry.target);
+    });
+    revealBatch(ready);
+    ready.forEach((node) => observer.unobserve(node));
+  }, { root: root, rootMargin: rootMargin, threshold: 0.01 });
+  return observer;
+}
+
+function initReveal() {
+  // IntersectionObserver를 쓸 수 없으면 arm 단계에서 바로 보여 줍니다.
+  if (typeof IntersectionObserver !== "function") return;
+  pageObserver = makeRevealObserver(null, "0px 0px -6% 0px");
+  lightboxObserver = makeRevealObserver($("lightbox"), "0px 0px -6% 0px");
+}
+
+function revealImgReady(node) {
+  const img = node.querySelector("img");
+  return !img || img.complete;
+}
+
+function revealBatch(nodes) {
+  nodes.forEach((node) => {
+    if (!node.classList.contains("reveal") || node.classList.contains("is-in")) return;
+    node.classList.add("is-in");
+  });
+}
+
+/* 화면 안에 들어왔거나 이미 위로 지나간 항목은 확실히 .is-in 을 붙입니다.
+   rootEl이 null이면 창, 있으면 그 스크롤 컨테이너(라이트박스) 기준입니다. */
+function revealVisible(scope, rootEl) {
+  if (!scope) return;
+  if (rootEl) {
+    if (!rootEl.classList.contains("open")) return;
+  } else if (!scope.getClientRects().length) {
+    return;   // 숨겨진 화면(display: none)은 아직 위치를 잴 수 없습니다.
+  }
+
+  const rootRect = rootEl ? rootEl.getBoundingClientRect() : null;
+  const top = rootRect ? rootRect.top : 0;
+  const bottom = rootRect ? rootRect.bottom : window.innerHeight;
+
+  const ready = [];
+  scope.querySelectorAll(".reveal:not(.is-in)").forEach((node) => {
+    if (!revealImgReady(node)) return;
+    const rect = node.getBoundingClientRect();
+    if ((rect.top < bottom && rect.bottom > top) || rect.bottom <= top) ready.push(node);
+  });
+
+  revealBatch(ready);
+
+  const observer = rootEl ? lightboxObserver : pageObserver;
+  if (observer) ready.forEach((node) => observer.unobserve(node));
+}
+
+/* 갤러리를 다시 채운 뒤(뷰 전환·필터 전환) 부릅니다. */
+function armGalleryReveal(gallery) {
+  const nodes = [...gallery.querySelectorAll(".reveal:not(.is-in)")];
+  if (!nodes.length) return;
+  if (!pageObserver) { revealBatch(nodes); return; }
+  nodes.forEach((node) => pageObserver.observe(node));
+  revealVisible(gallery, null);
+}
+
+/* 라이트박스가 열리거나 디테일 이미지가 로드된 뒤 부릅니다. */
+function armLightboxReveal() {
+  const box = $("lightbox");
+  const grid = $("lbDetails");
+  if (!box.classList.contains("open") || grid.hidden) return;
+  const nodes = [...grid.querySelectorAll(".reveal:not(.is-in)")];
+  if (!nodes.length) return;
+  if (!lightboxObserver) { revealBatch(nodes); return; }
+  nodes.forEach((node) => lightboxObserver.observe(node));
+  revealVisible(grid, box);
+}
+
+function refreshGalleryReveals() {
+  revealVisible($("gallery"), null);
+  revealVisible($("personalGallery"), null);
+}
+
 /* ── 히어로 ────────────────────────────────────────────── */
 function renderHero(site) {
   const hero = site.hero || {};
@@ -985,10 +1099,15 @@ function paintGallery() {
 
 /* 갤러리 하나(Works 또는 Personal)에 작품들을 채웁니다. */
 function fillGallery(gallery, list) {
+  if (pageObserver) {
+    gallery.querySelectorAll(".reveal").forEach((node) => pageObserver.unobserve(node));
+  }
   gallery.textContent = "";
 
   list.forEach((work, index) => {
-    const fig = el("figure", "work");
+    const fig = el("figure", "work reveal");
+    // 연달아 보이는 카드는 0ms, 60ms씩만 살짝 시차를 둡니다.
+    fig.style.setProperty("--reveal-delay", ((index % 2) * REVEAL_STAGGER) + "ms");
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1000,6 +1119,10 @@ function fillGallery(gallery, list) {
     img.alt = work.title || "작품 이미지";
     img.loading = index < 3 ? "eager" : "lazy";
     img.decoding = "async";
+    // 이미지가 로드되어 카드 높이가 정해지면 다시 한 번 화면 안 여부를 확인합니다.
+    const onImgSettled = () => { if (fig.isConnected) armGalleryReveal(gallery); };
+    img.addEventListener("load", onImgSettled);
+    img.addEventListener("error", onImgSettled);
     btn.appendChild(img);
     btn.addEventListener("click", () => openLightbox(index, list));
 
@@ -1011,6 +1134,8 @@ function fillGallery(gallery, list) {
     fig.appendChild(cap);
     gallery.appendChild(fig);
   });
+
+  armGalleryReveal(gallery);
 }
 
 /* ── 개인작 갤러리 (Personal 전용 화면) ─────────────────── */
@@ -1211,25 +1336,45 @@ function openLightbox(index, list) {
   box.setAttribute("aria-hidden", "false");
   box.scrollTop = 0;
   document.body.classList.add("lock");
+  armLightboxReveal();
   $("lbClose").focus({ preventScroll: true });
 }
 
 /* 디테일 샷이 1장 이상일 때만 2열 도록 그리드를 채웁니다. */
 function renderDetails(title, details) {
   const grid = $("lbDetails");
+  if (lightboxObserver) lightboxObserver.disconnect();
   grid.textContent = "";
   grid.hidden = !details.length;
   if (!details.length) return;
 
   details.forEach((src, i) => {
     const fig = document.createElement("figure");
-    fig.className = "lb-detail";
+    fig.className = "lb-detail reveal";
+    // 2열 한 줄에서 왼쪽 0ms, 오른쪽 60ms만큼만 시차를 둡니다.
+    fig.style.setProperty("--reveal-delay", ((i % 2) * REVEAL_STAGGER) + "ms");
 
     const img = document.createElement("img");
-    img.src = src;
     img.alt = (title || "작품") + " 디테일 " + (i + 1);
     img.loading = "lazy";
     img.decoding = "async";
+
+    // 실제 이미지 비율을 알게 되면 자리 잡기용 3/4 비율을 덮어씁니다.
+    const settleRatio = () => {
+      if (img.naturalWidth && img.naturalHeight) {
+        img.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+      }
+    };
+    img.addEventListener("load", () => {
+      settleRatio();
+      if (fig.isConnected) armLightboxReveal();
+    });
+    img.addEventListener("error", () => {
+      if (fig.isConnected) armLightboxReveal();
+    });
+
+    img.src = src;
+    if (img.complete) settleRatio();
 
     fig.appendChild(img);
     grid.appendChild(fig);
@@ -1237,6 +1382,7 @@ function renderDetails(title, details) {
 }
 
 function closeLightbox() {
+  if (lightboxObserver) lightboxObserver.disconnect();
   $("lightbox").classList.remove("open");
   $("lightbox").setAttribute("aria-hidden", "true");
   document.body.classList.remove("lock");
@@ -1272,13 +1418,15 @@ function applyRoute() {
 
   if (!hash || hash === "#top" || hash === "#works" || hash === "#personal") {
     jumpTop();
-    return;
+  } else {
+    let target = null;
+    try { target = document.getElementById(hash.slice(1)); } catch (err) { target = null; }
+    if (target) target.scrollIntoView({ block: "start" });
+    else jumpTop();
   }
 
-  let target = null;
-  try { target = document.getElementById(hash.slice(1)); } catch (err) { target = null; }
-  if (target) target.scrollIntoView({ block: "start" });
-  else jumpTop();
+  // 화면이 바뀌면 새로 보이는 갤러리의 카드부터 확실히 켜 줍니다.
+  refreshGalleryReveals();
 }
 
 /* 메뉴에서 고른 곳으로 넘어가며 주소를 남깁니다. */
@@ -1395,6 +1543,7 @@ function bindStaticUI() {
 }
 
 async function init() {
+  initReveal();
   bindStaticUI();
 
   try {
