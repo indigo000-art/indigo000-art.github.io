@@ -64,7 +64,7 @@
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
   /* ── Header ─────────────────────────────────────────────────
-     위줄 가운데에 Indigo, 바로 아래 줄 가운데에 가로 메뉴.
+     윗줄 가운데에 Indigo, 바로 아래 줄 가운데에 가로 메뉴.
      헤더 높이는 내용에 맞춰 늘어나고, 실제 높이를 재어 --bar-h에 넣습니다. */
   .bar {
     position: fixed;
@@ -2231,7 +2231,7 @@ function navigateTo(hash) {
   location.hash = next;
 }
 
-/* 위줄 가운데 로고, 아래줄 가로 메뉴: 지금 화면의 항목에만 표시를 남깁니다. */
+/* 윗줄 가운데 로고, 아래줄 가로 메뉴: 지금 화면의 항목에만 표시를 남깁니다. */
 function markActiveNav(hash) {
   const key = ["#works", "#personal", "#books", "#info"].indexOf(hash) >= 0 ? hash : "#top";
   document.querySelectorAll(".nav-link").forEach((link) => {
