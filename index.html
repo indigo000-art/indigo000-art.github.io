@@ -547,170 +547,163 @@
     padding: 24px 0;
   }
 
-  /* ── Lightbox ───────────────────────────────────────────── */
+  /* ── Lightbox (스크롤되는 도록 시트) ─────────────────────── */
   .lightbox {
     position: fixed;
     inset: 0;
     z-index: 60;
     display: none;
     background: var(--bg);
-    padding: clamp(52px, 8vh, 76px) var(--pad) clamp(24px, 4vh, 44px);
     overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 var(--pad) clamp(56px, 10vh, 120px);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .lightbox.open {
+  .lightbox.open { display: block; }
+
+  /* 닫기 버튼은 스크롤해도 화면 위에 머뭅니다. */
+  .lb-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: clamp(16px, 3vh, 32px);
+    justify-content: flex-end;
+    height: clamp(52px, 7.6vh, 68px);
+    margin: 0 calc(var(--pad) * -1);
+    padding: 0 var(--pad);
+    background: var(--bg);
   }
 
   .lb-close {
-    position: absolute;
-    top: clamp(16px, 2.6vh, 26px);
-    right: var(--pad);
     font-size: 13px;
     color: var(--muted);
     letter-spacing: 0.03em;
+    padding: 8px 0 8px 16px;
     transition: color 0.18s ease;
   }
 
   .lb-close:hover { color: var(--ink); }
 
-  .lb-stage {
+  .lb-sheet {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  /* 맨 위: 대표 이미지 (원화 비율 그대로, 크게 중앙) */
+  .lb-main {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(2px, 1vw, 14px);
-    width: 100%;
+    margin: 0;
+    padding: clamp(4px, 1vh, 16px) 0 0;
   }
 
-  .lb-stage img {
+  .lb-main img {
+    display: block;
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 70vh;
+    max-height: 76vh;
   }
 
-  /* 컷 전환 (디테일 샷이 2장 이상일 때만 보여 줍니다) */
-  .lb-shot {
-    flex: 0 0 auto;
-    width: 34px;
-    height: 48px;
-    font-size: 24px;
-    line-height: 1;
-    color: var(--muted);
-    transition: color 0.18s ease;
-  }
-
-  .lb-shot:hover,
-  .lb-shot:focus-visible { color: var(--ink); }
-
-  /* 휴대폰에서는 그림이 좁아지지 않도록 화살표를 그림 위에 얹습니다. */
-  @media (max-width: 640px) {
-    .lb-stage { position: relative; gap: 0; }
-
-    .lb-shot {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 60px;
-      font-size: 22px;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.74);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
-    }
-
-    .lb-shot-prev { left: 0; }
-    .lb-shot-next { right: 0; }
-  }
-
-  .lightbox.has-shots .lb-stage img { max-height: 62vh; }
-
-  /* 디테일 샷 썸네일 스트립 */
-  .lb-thumbs {
-    display: flex;
-    align-items: center;
-    justify-content: safe center;
-    gap: 10px;
-    width: 100%;
-    max-width: min(100%, 780px);
-    padding: 2px 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-
-  .lb-thumbs::-webkit-scrollbar { display: none; }
-
-  .lb-thumb {
-    flex: 0 0 auto;
-    width: 46px;
-    height: 46px;
-    overflow: hidden;
-    opacity: 0.4;
-    outline: 1px solid transparent;
-    outline-offset: 3px;
-    transition: opacity 0.18s ease, outline-color 0.18s ease;
-  }
-
-  .lb-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-  .lb-thumb:hover { opacity: 0.72; }
-
-  .lb-thumb[aria-current="true"] { opacity: 1; outline-color: rgba(17, 17, 17, 0.45); }
-
-  .lb-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    max-width: 560px;
+  /* 그 아래: 작품 제목 · 메타 · 설명 */
+  .lb-caption {
+    max-width: 680px;
+    margin: clamp(26px, 4.2vh, 44px) auto 0;
     text-align: center;
   }
 
-  .lb-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+  .lb-title {
+    font-size: clamp(21px, 2.3vw, 27px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
   }
 
-  .lb-counter { font-size: 11.5px; font-weight: 500; color: var(--faint); }
+  .lb-title:empty { display: none; }
 
-  /* 작품 간 이동 (작품이 2개 이상일 때만) */
+  .lb-meta {
+    margin-top: 9px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  .lb-meta:empty { display: none; }
+
+  .lb-desc {
+    margin: 18px auto 0;
+    max-width: 52ch;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--muted);
+    white-space: pre-line;
+  }
+
+  .lb-desc:empty { display: none; }
+
+  /* 디테일 샷: 2열 도록 그리드 (원화 비율 그대로, 크롭 없음) */
+  .lb-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: clamp(44px, 7vh, 76px);
+  }
+
+  .lb-detail { margin: 0; }
+
+  .lb-detail img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 560px) {
+    .lb-details {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  /* 맨 아래: 작품 간 이동 */
+  .lb-foot {
+    display: flex;
+    justify-content: center;
+    padding-top: clamp(52px, 9vh, 104px);
+  }
+
   .lb-pager {
     display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
+    align-items: center;
+    gap: 6px;
   }
 
   .lb-pager-btn {
-    font-size: 14px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 20px;
     line-height: 1;
-    color: var(--faint);
-    padding: 0 3px;
+    color: var(--muted);
     transition: color 0.18s ease;
   }
 
   .lb-pager-btn:hover,
   .lb-pager-btn:focus-visible { color: var(--ink); }
 
-  .lb-meta { font-size: 12.5px; color: var(--muted); }
-
-  .lb-desc {
-    margin-top: 7px;
-    font-size: 13px;
-    line-height: 1.75;
+  .lb-counter {
+    min-width: 52px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     color: var(--muted);
-    max-width: 48ch;
+    font-variant-numeric: tabular-nums;
   }
 
   [hidden] { display: none !important; }
@@ -821,26 +814,28 @@
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="작품 크게 보기" aria-hidden="true">
-  <button class="lb-close" id="lbClose" type="button">Close</button>
-  <div class="lb-stage">
-    <button class="lb-shot lb-shot-prev" id="lbShotPrev" type="button" aria-label="이전 컷" hidden>‹</button>
-    <img id="lbImg" alt="">
-    <button class="lb-shot lb-shot-next" id="lbShotNext" type="button" aria-label="다음 컷" hidden>›</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="작품 상세 보기" aria-hidden="true">
+  <div class="lb-topbar">
+    <button class="lb-close" id="lbClose" type="button">Close</button>
   </div>
-  <div class="lb-thumbs" id="lbThumbs" role="group" aria-label="디테일 샷 고르기" hidden></div>
-  <div class="lb-info">
-    <div class="lb-top">
-      <span id="lbTitle"></span>
-      <span class="lb-pager" id="lbPager" hidden>
+  <article class="lb-sheet" aria-label="작품 상세">
+    <figure class="lb-main">
+      <img id="lbImg" alt="">
+    </figure>
+    <header class="lb-caption">
+      <h2 class="lb-title" id="lbTitle"></h2>
+      <p class="lb-meta" id="lbMeta"></p>
+      <p class="lb-desc" id="lbDesc"></p>
+    </header>
+    <div class="lb-details" id="lbDetails" role="group" aria-label="디테일 샷" hidden></div>
+    <footer class="lb-foot" id="lbFoot" hidden>
+      <nav class="lb-pager" id="lbPager" aria-label="작품 이동">
         <button class="lb-pager-btn" id="lbPrev" type="button" aria-label="이전 작품">‹</button>
         <span class="lb-counter" id="lbCounter"></span>
         <button class="lb-pager-btn" id="lbNext" type="button" aria-label="다음 작품">›</button>
-      </span>
-    </div>
-    <div class="lb-meta" id="lbMeta"></div>
-    <p class="lb-desc" id="lbDesc"></p>
-  </div>
+      </nav>
+    </footer>
+  </article>
 </div>
 
 <script>
@@ -859,9 +854,6 @@ let PERSONAL = [];     // 개인작 화면에 올릴 작품 (cat === "personal")
 let currentFilter = "all";
 let lbIndex = -1;
 let lbList = [];       // 라이트박스에서 넘겨 보는 작품 목록
-let lbShots = [];      // 지금 보고 있는 작품의 컷 목록 (대표 이미지 + 디테일 샷)
-let lbShotIndex = 0;   // 그중 지금 보고 있는 컷
-let lbAltBase = "";
 let menuOpen = false;
 
 function el(tag, className, text) {
@@ -1167,96 +1159,81 @@ function renderBooks(site) {
   if (!hasStats) $("infoGrid").classList.add("single");
 }
 
-/* ── 라이트박스 ────────────────────────────────────────── */
+/* ── 라이트박스 (도록 시트) ─────────────────────────────── */
 function openLightbox(index, list) {
   lbIndex = index;
   lbList = Array.isArray(list) ? list : SHOWN;
 
+  let src = "";
+  let altBase = "";
   let title = "";
   let meta = "";
   let desc = "";
+  let details = [];
   let canPage = false;
 
   if (index < 0) {
-    // 대표 작품
+    // 대표 작품: 대표 이미지 + 캡션만
     const hero = SITE.hero || {};
-    lbShots = [safeImage(hero.image)].filter(Boolean);
-    lbAltBase = hero.caption || "대표 작품";
+    src = safeImage(hero.image);
+    if (!src) return;
+    altBase = hero.caption || "대표 작품";
     title = hero.caption || "";
     meta = hero.captionMeta || "";
   } else {
     const work = lbList[index];
     if (!work) return;
-    lbShots = workShots(work);
-    lbAltBase = work.title || "작품";
+    const shots = workShots(work);
+    src = shots[0] || "";
+    if (!src) return;
+    details = shots.slice(1);   // 대표 이미지를 뺀 디테일 샷만 2열 그리드에
+    altBase = work.title || "작품";
     title = work.title || "";
     meta = [work.meta, catLabel(work)].filter(Boolean).join(" · ");
     desc = work.desc || "";
     canPage = lbList.length > 1;
   }
 
+  const main = $("lbImg");
+  main.src = src;
+  main.alt = altBase;
+
   $("lbTitle").textContent = title;
   $("lbMeta").textContent = meta;
   $("lbDesc").textContent = desc;
-  $("lbPager").hidden = !canPage;
+  $("lbFoot").hidden = !canPage;
   $("lbCounter").textContent = canPage ? (index + 1) + " / " + lbList.length : "";
 
-  renderShots(title);
-  paintShot(0);
+  renderDetails(title, details);
 
-  $("lightbox").classList.add("open");
-  $("lightbox").setAttribute("aria-hidden", "false");
+  const box = $("lightbox");
+  box.classList.add("open");
+  box.setAttribute("aria-hidden", "false");
+  box.scrollTop = 0;
   document.body.classList.add("lock");
   $("lbClose").focus({ preventScroll: true });
 }
 
-/* 디테일 샷이 2장 이상인 작품에서만 컷 화살표와 썸네일 스트립을 보여 줍니다. */
-function renderShots(title) {
-  const strip = $("lbThumbs");
-  const many = lbShots.length > 1;
+/* 디테일 샷이 1장 이상일 때만 2열 도록 그리드를 채웁니다. */
+function renderDetails(title, details) {
+  const grid = $("lbDetails");
+  grid.textContent = "";
+  grid.hidden = !details.length;
+  if (!details.length) return;
 
-  strip.textContent = "";
-  strip.hidden = !many;
-  $("lbShotPrev").hidden = !many;
-  $("lbShotNext").hidden = !many;
-  $("lightbox").classList.toggle("has-shots", many);
+  details.forEach((src, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "lb-detail";
 
-  if (!many) return;
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = (title || "작품") + " 디테일 " + (i + 1);
+    img.loading = "lazy";
+    img.decoding = "async";
 
-  lbShots.forEach((src, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "lb-thumb";
-    btn.setAttribute("aria-label", (title || "작품") + " " + (i === 0 ? "대표 이미지" : "디테일 " + i) + " 보기");
-
-    const thumb = document.createElement("img");
-    thumb.src = src;
-    thumb.alt = "";
-    thumb.loading = "lazy";
-    thumb.decoding = "async";
-    btn.appendChild(thumb);
-    btn.addEventListener("click", () => paintShot(i));
-    strip.appendChild(btn);
+    fig.appendChild(img);
+    grid.appendChild(fig);
   });
-}
-
-function paintShot(index) {
-  if (!lbShots.length) return;
-  lbShotIndex = (index + lbShots.length) % lbShots.length;
-
-  const img = $("lbImg");
-  img.src = lbShots[lbShotIndex];
-  img.alt = lbAltBase + (lbShotIndex > 0 ? " 디테일 컷 " + lbShotIndex : "");
-
-  [...$("lbThumbs").children].forEach((btn, i) => {
-    if (i === lbShotIndex) btn.setAttribute("aria-current", "true");
-    else btn.removeAttribute("aria-current");
-  });
-}
-
-function stepShot(delta) {
-  if (lbShots.length < 2) return;
-  paintShot(lbShotIndex + delta);
 }
 
 function closeLightbox() {
@@ -1360,12 +1337,10 @@ function trapMenuFocus(e) {
 function bindStaticUI() {
   $("lbClose").addEventListener("click", closeLightbox);
   $("lightbox").addEventListener("click", (e) => {
-    if (e.target === $("lightbox") || e.target.classList.contains("lb-stage")) closeLightbox();
+    if (e.target === $("lightbox")) closeLightbox();
   });
 
-  // 컷 넘기기(디테일 샷)와 작품 넘기기는 서로 다른 자리에 둡니다.
-  $("lbShotPrev").addEventListener("click", () => stepShot(-1));
-  $("lbShotNext").addEventListener("click", () => stepShot(1));
+  // 작품 간 이동 (작품이 2개 이상일 때만 보입니다)
   $("lbPrev").addEventListener("click", () => stepLightbox(-1));
   $("lbNext").addEventListener("click", () => stepLightbox(1));
 
@@ -1402,15 +1377,19 @@ function bindStaticUI() {
       return;
     }
     if (!$("lightbox").classList.contains("open")) return;
-    if (e.key === "Escape") closeLightbox();
-    // 컷이 여러 장이면 좌우 키가 컷을, 한 장이면 작품을 넘깁니다.
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeLightbox();
+      return;
+    }
+    // 좌우 키는 이전/다음 작품 이동으로 단순하게 동작합니다.
     if (e.key === "ArrowRight") {
-      if (lbShots.length > 1) stepShot(1);
-      else stepLightbox(1);
+      e.preventDefault();
+      stepLightbox(1);
     }
     if (e.key === "ArrowLeft") {
-      if (lbShots.length > 1) stepShot(-1);
-      else stepLightbox(-1);
+      e.preventDefault();
+      stepLightbox(-1);
     }
   });
 }
