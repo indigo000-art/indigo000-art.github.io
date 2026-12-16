@@ -987,6 +987,16 @@ async function init() {
   renderBooks(SITE);
   renderContact(SITE);
 
+  // 주소에 #works 같은 이동 표시가 있으면 내용이 그려진 뒤 그 위치로 이동합니다.
+  if (location.hash) {
+    try {
+      const target = document.querySelector(location.hash);
+      if (target) target.scrollIntoView();
+    } catch (err) {
+      /* 잘못된 주소는 무시합니다. */
+    }
+  }
+
   const heroCard = $("heroCard");
   const hero = SITE.hero || {};
   heroCard.addEventListener("click", () => {
