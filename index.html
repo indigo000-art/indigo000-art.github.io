@@ -103,21 +103,21 @@
     position: absolute;
     left: 50%;
     width: 22px;
-    height: 1.6px;
+    height: 2px;
     margin-left: -11px;
     background: currentColor;
-    opacity: 0.45;
+    opacity: 0.6;
     transition: opacity 0.18s ease, top 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
       transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .menu-btn span:nth-child(1) { top: 19px; }
-  .menu-btn span:nth-child(2) { top: 25px; }
+  .menu-btn span:nth-child(1) { top: 18.5px; }
+  .menu-btn span:nth-child(2) { top: 24.5px; }
 
   .menu-btn:hover span,
   .menu-btn:focus-visible span { opacity: 1; }
 
-  .menu-btn[aria-expanded="true"] span { top: 22px; opacity: 1; }
+  .menu-btn[aria-expanded="true"] span { top: 21px; opacity: 1; }
   .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: rotate(45deg); }
   .menu-btn[aria-expanded="true"] span:nth-child(2) { transform: rotate(-45deg); }
 
@@ -171,7 +171,7 @@
     line-height: 1.14;
     letter-spacing: -0.045em;
     color: var(--ink);
-    opacity: 0.36;
+    opacity: 0.55;
     transition: opacity 0.18s ease;
   }
 
