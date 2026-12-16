@@ -28,7 +28,13 @@
     {
       "title": "드라이빙",
       "cat": "personal",
-      "src": "assets/드라이빙.jpeg"
+      "src": "assets/드라이빙.jpeg",
+      "details": [
+        "assets/제목_없는_아트워크.jpeg",
+        "assets/제목_없는_아트워크-1.jpeg",
+        "assets/제목_없는_아트워크-2.jpeg",
+        "assets/제목_없는_아트워크-3.jpeg"
+      ]
     },
     {
       "title": "퇴근길",
