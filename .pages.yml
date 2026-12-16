@@ -73,6 +73,10 @@ content:
                   label: 출판·표지
                 - value: sketch
                   label: 러프·스케치
+          - name: catLabel
+            label: 분류 표시명 (분류를 고르면 자동으로 맞춰져요)
+            type: string
+            hidden: true
           - name: meta
             label: 작업 정보
             type: string
