@@ -602,6 +602,16 @@
     cursor: pointer;
     flex-shrink: 0;
   }
+
+  .note {
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    margin: 6px 0;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -618,39 +628,25 @@
 </header>
 
 <main class="wrap">
+  <noscript><p class="note">작품 정보를 보려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
+
   <section class="hero">
     <div>
-      <div class="eyebrow">ILLUSTRATOR · SEOUL</div>
-      <h1>일상의 빛과 온기를 그리는<br>일러스트레이터 <em>인디고</em>입니다.</h1>
-      <p class="hero-desc">
-        어린이·청소년 동화의 표지와 본문 삽화를 주로 그리며,
-        한국의 일상 풍경과 계절의 빛을 담은 개인 작업을 이어가고 있습니다.
-      </p>
+      <div class="eyebrow" id="heroEyebrow"></div>
+      <h1 id="heroTitle"></h1>
+      <p class="hero-desc" id="heroDesc"></p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#contact">작업·협업 문의</a>
-        <a class="btn" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram @_in.dig0</a>
+        <a class="btn" id="heroInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener"></a>
       </div>
-      <div class="stats">
-        <div>
-          <div class="stat-num">6.1만+</div>
-          <div class="stat-label">Instagram 팔로워</div>
-        </div>
-        <div>
-          <div class="stat-num">10권+</div>
-          <div class="stat-label">출간 표지·삽화</div>
-        </div>
-        <div>
-          <div class="stat-num">Coloso</div>
-          <div class="stat-label">온라인 클래스 연사</div>
-        </div>
-      </div>
+      <div class="stats" id="stats"></div>
     </div>
 
-    <div class="hero-card" data-work="0">
-      <img src="assets/subway_sunset.jpg" alt="지하철 노을 일러스트">
+    <div class="hero-card" id="heroCard" role="button" tabindex="0">
+      <img id="heroImg" src="assets/subway_sunset.jpg" alt="">
       <div class="hero-card-cap">
-        <span>노을 지는 퇴근길</span>
-        <span>PERSONAL · 2026</span>
+        <span id="heroCaption"></span>
+        <span id="heroCaptionMeta"></span>
       </div>
     </div>
   </section>
@@ -680,86 +676,17 @@
       </div>
     </div>
 
-    <div class="bib-grid">
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《너와 함께라면 어디든 좋아》</div>
-          <div class="bib-pub">글·그림 인디고</div>
-        </div>
-        <span class="bib-badge">글·그림</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《불량 로봇 릭스비 1·2》</div>
-          <div class="bib-pub">스푼북</div>
-        </div>
-        <span class="bib-badge">표지·삽화</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《책방거리 수사대 1·2》</div>
-          <div class="bib-pub">사계절출판사</div>
-        </div>
-        <span class="bib-badge">본문 삽화</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《나의 이상한 업그레이드》</div>
-          <div class="bib-pub">조은화 글 · 인디고 그림</div>
-        </div>
-        <span class="bib-badge">표지·삽화</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《광대 특공대》 · 《시간 유전자》</div>
-          <div class="bib-pub">단행본</div>
-        </div>
-        <span class="bib-badge">출간 삽화</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《지금 우리 학교는》</div>
-          <div class="bib-pub">북멘토 · 2027.03 출간 예정</div>
-        </div>
-        <span class="bib-badge live">진행 중</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《리플레이: 꿈을 잃어버린 나에게》</div>
-          <div class="bib-pub">마이디어북스</div>
-        </div>
-        <span class="bib-badge live">표지 진행</span>
-      </div>
-      <div class="bib-item">
-        <div>
-          <div class="bib-name">《열두 살, 내 마음이 알고 싶어》</div>
-          <div class="bib-pub">창비교육</div>
-        </div>
-        <span class="bib-badge live">표지 진행</span>
-      </div>
-    </div>
+    <div class="bib-grid" id="booksGrid"></div>
   </section>
 
   <section class="sec" id="contact">
     <div class="contact-box">
       <div>
         <div class="eyebrow">COMMISSION &amp; CONTACT</div>
-        <h2 class="sec-title" style="margin-bottom:8px;">함께 이야기를 그려요</h2>
-        <p class="sec-sub" style="margin:0;">
-          단행본 표지(양면·단면) 및 본문 삽화, 브랜드 일러스트·콘텐츠 협업을 진행합니다.
-          원고 개요와 희망 일정을 함께 보내주시면 빠르게 회신드립니다.
-        </p>
+        <h2 class="sec-title" id="contactTitle" style="margin-bottom:8px;"></h2>
+        <p class="sec-sub" id="contactDesc" style="margin:0;"></p>
       </div>
-      <div class="contact-list">
-        <div class="contact-row">
-          <span>이메일</span>
-          <span class="val" style="user-select:text;-webkit-user-select:text;">digo_000@naver.com</span>
-        </div>
-        <a class="contact-row" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">
-          <span>Instagram</span>
-          <span class="val">@_in.dig0 →</span>
-        </a>
-      </div>
+      <div class="contact-list" id="contactList"></div>
     </div>
   </section>
 </main>
@@ -771,7 +698,7 @@
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true">
     <div class="modal-img-wrap">
-      <img id="modalImg" src="" alt="">
+      <img id="modalImg" alt="">
     </div>
     <div class="modal-info">
       <div class="modal-top">
@@ -787,103 +714,231 @@
 </div>
 
 <script>
-const WORKS = [
-  {
-    src: "assets/subway_sunset.jpg",
-    title: "노을 지는 퇴근길",
-    cat: "personal",
-    catLabel: "개인작",
-    meta: "개인 일러스트 · 2026",
-    desc: "지하철 창밖으로 쏟아지는 노을빛과 따뜻한 종이 질감을 살린 일상 일러스트입니다."
-  },
-  {
-    src: "assets/rixby_cover.jpg",
-    title: "《불량 로봇 릭스비》 표지",
-    cat: "book",
-    catLabel: "출판·표지",
-    meta: "스푼북 · 표지 일러스트",
-    desc: "요리사가 된 귀여운 로봇 릭스비와 아이들의 활기찬 급식실 장면을 담은 표지 작업입니다."
-  },
-  {
-    src: "assets/book_wherever.jpg",
-    title: "《너와 함께라면 어디든 좋아》",
-    cat: "book",
-    catLabel: "출판·표지",
-    meta: "글·그림 인디고 · 단행본",
-    desc: "인디고 작가의 글과 그림이 함께 담긴 단행본 표지입니다."
-  },
-  {
-    src: "assets/waves_girl.jpg",
-    title: "푸른 파도 위에서",
-    cat: "personal",
-    catLabel: "개인작",
-    meta: "개인 일러스트 · @_in.dig0",
-    desc: "시원한 짙은 파랑과 역동적인 파도 물보라가 돋보이는 여름 일러스트입니다."
-  },
-  {
-    src: "assets/winter_hanbok_rough.jpg",
-    title: "동트는 겨울 평야의 소녀",
-    cat: "sketch",
-    catLabel: "러프·스케치",
-    meta: "개인작 러프 스케치 · 2026",
-    desc: "차가운 새벽빛 겨울 평야와 동트는 따뜻한 햇살의 대비를 잡은 러프 스케치입니다."
-  },
-  {
-    src: "assets/replay_rough.jpg",
-    title: "《리플레이》 표지 러프",
-    cat: "sketch",
-    catLabel: "러프·스케치",
-    meta: "마이디어북스 · 표지 구도 러프",
-    desc: "학교 복도를 배경으로 밴드 크레센트 친구들의 역동적인 구도를 잡은 표지 러프입니다."
-  },
-  {
-    src: "assets/holiday_rough.jpg",
-    title: "겨울밤의 홀리데이",
-    cat: "sketch",
-    catLabel: "러프·스케치",
-    meta: "윈저 일러스트 러프 · 2026",
-    desc: "눈 내리는 겨울밤 트리 앞에서 춤추는 두 사람과 고양이를 담은 러프 스케치입니다."
-  }
-];
+const CAT_LABELS = { personal: "개인작", book: "출판·표지", sketch: "러프·스케치" };
+const INSTA_FALLBACK = "_in.dig0";
+const DATA_URL = "data/site.json";
 
-const gallery = document.getElementById("gallery");
-const modal = document.getElementById("modal");
-const modalImg = document.getElementById("modalImg");
-const modalTitle = document.getElementById("modalTitle");
-const modalMeta = document.getElementById("modalMeta");
-const modalDesc = document.getElementById("modalDesc");
+const $ = (id) => document.getElementById(id);
+const gallery = $("gallery");
+const modal = $("modal");
+const modalImg = $("modalImg");
+const modalTitle = $("modalTitle");
+const modalMeta = $("modalMeta");
+const modalDesc = $("modalDesc");
 
+let SITE = null;
 let currentFilter = "all";
 
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/* 여러 줄 문장을 <br>로 나눠 넣습니다. */
+function setLines(target, value) {
+  target.textContent = "";
+  const parts = String(value == null ? "" : value).split("\n");
+  parts.forEach((part, i) => {
+    if (i > 0) target.appendChild(document.createElement("br"));
+    target.appendChild(document.createTextNode(part));
+  });
+}
+
+/* 이미지 주소는 사이트 안의 assets 경로나 https 주소만 허용합니다. */
+function safeImage(value) {
+  const raw = String(value == null ? "" : value).trim();
+  if (!raw) return "";
+  if (/^assets\//i.test(raw) || /^\.?\//.test(raw) || /^https?:\/\//i.test(raw)) return raw;
+  return "";
+}
+
+function instaHandle(value) {
+  return String(value == null ? "" : value).trim().replace(/^@+/, "").replace(/\/+$/, "");
+}
+
+function instaUrl(handle) {
+  return "https://www.instagram.com/" + encodeURIComponent(handle) + "/";
+}
+
+function catLabel(work) {
+  return CAT_LABELS[work.cat] || work.catLabel || "";
+}
+
+function renderHero(site) {
+  const hero = site.hero || {};
+  $("heroEyebrow").textContent = hero.eyebrow || "";
+
+  const h1 = $("heroTitle");
+  h1.textContent = "";
+  if (hero.titlePrefix) {
+    h1.appendChild(document.createTextNode(hero.titlePrefix));
+    h1.appendChild(document.createElement("br"));
+  }
+  h1.appendChild(document.createTextNode(hero.titleMain || ""));
+  if (hero.titleHighlight) {
+    h1.appendChild(document.createTextNode(" "));
+    h1.appendChild(el("em", null, hero.titleHighlight));
+  }
+  h1.appendChild(document.createTextNode(hero.titleSuffix || ""));
+
+  setLines($("heroDesc"), hero.desc);
+
+  const handle = instaHandle((site.contact || {}).instagram) || INSTA_FALLBACK;
+  const insta = $("heroInsta");
+  insta.href = instaUrl(handle);
+  insta.textContent = "Instagram @" + handle;
+
+  const img = $("heroImg");
+  const src = safeImage(hero.image);
+  if (src) img.src = src;
+  img.alt = hero.caption ? hero.caption + " 일러스트" : "대표 작품";
+  $("heroCaption").textContent = hero.caption || "";
+  $("heroCaptionMeta").textContent = hero.captionMeta || "";
+  $("heroCard").hidden = !src;
+}
+
+function renderStats(site) {
+  const box = $("stats");
+  box.textContent = "";
+  const stats = Array.isArray(site.stats) ? site.stats : [];
+  stats.forEach((stat) => {
+    const cell = document.createElement("div");
+    cell.appendChild(el("div", "stat-num", stat.num || ""));
+    cell.appendChild(el("div", "stat-label", stat.label || ""));
+    box.appendChild(cell);
+  });
+  box.hidden = stats.length === 0;
+}
+
 function renderGallery() {
-  gallery.innerHTML = "";
-  WORKS.forEach((w, idx) => {
-    if (currentFilter !== "all" && w.cat !== currentFilter) return;
-    const card = document.createElement("article");
-    card.className = "work-card";
-    card.innerHTML = `
-      <div class="work-thumb">
-        <img src="${w.src}" alt="${w.title}" loading="lazy">
-        <span class="work-tag">${w.catLabel}</span>
-      </div>
-      <div class="work-body">
-        <h3 class="work-title">${w.title}</h3>
-        <div class="work-meta">${w.meta}</div>
-      </div>
-    `;
-    card.addEventListener("click", () => openModal(idx));
+  gallery.textContent = "";
+  const works = Array.isArray(SITE.works) ? SITE.works : [];
+  const list = works.filter((w) => currentFilter === "all" || w.cat === currentFilter);
+
+  if (!list.length) {
+    gallery.appendChild(el("p", "note", "이 분류에는 아직 작품이 없어요."));
+    return;
+  }
+
+  list.forEach((work) => {
+    const card = el("article", "work-card");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+
+    const thumb = el("div", "work-thumb");
+    const img = document.createElement("img");
+    const src = safeImage(work.src);
+    if (src) img.src = src;
+    img.alt = work.title || "작품 이미지";
+    img.loading = "lazy";
+    thumb.appendChild(img);
+
+    const label = catLabel(work);
+    if (label) thumb.appendChild(el("span", "work-tag", label));
+
+    const body = el("div", "work-body");
+    body.appendChild(el("h3", "work-title", work.title || ""));
+    if (work.meta) body.appendChild(el("div", "work-meta", work.meta));
+
+    card.appendChild(thumb);
+    card.appendChild(body);
+    card.addEventListener("click", () => openModal(work));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal(work);
+      }
+    });
     gallery.appendChild(card);
   });
 }
 
-function openModal(idx) {
-  const w = WORKS[idx];
-  if (!w) return;
-  modalImg.src = w.src;
-  modalImg.alt = w.title;
-  modalTitle.textContent = w.title;
-  modalMeta.textContent = w.meta;
-  modalDesc.textContent = w.desc;
+function renderBooks(site) {
+  const box = $("booksGrid");
+  box.textContent = "";
+  const books = Array.isArray(site.books) ? site.books : [];
+  books.forEach((book) => {
+    const item = el("div", "bib-item");
+    const left = document.createElement("div");
+    left.appendChild(el("div", "bib-name", book.name || ""));
+    if (book.pub) left.appendChild(el("div", "bib-pub", book.pub));
+    item.appendChild(left);
+    if (book.badge) item.appendChild(el("span", "bib-badge" + (book.live ? " live" : ""), book.badge));
+    box.appendChild(item);
+  });
+  $("books").hidden = books.length === 0;
+}
+
+function renderContact(site) {
+  const contact = site.contact || {};
+  $("contactTitle").textContent = contact.title || "";
+  setLines($("contactDesc"), contact.desc);
+
+  const list = $("contactList");
+  list.textContent = "";
+
+  const email = String(contact.email || "").trim();
+  if (email) {
+    const row = el("div", "contact-row");
+    row.appendChild(el("span", null, "이메일"));
+    const val = el("span", "val", email);
+    val.style.userSelect = "text";
+    val.style.webkitUserSelect = "text";
+    row.appendChild(val);
+
+    const copy = el("button", "copy-btn", "복사");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        copy.textContent = "복사됨";
+        setTimeout(() => { copy.textContent = "복사"; }, 1500);
+      } catch (err) {
+        copy.textContent = "복사 실패";
+      }
+    });
+    row.appendChild(copy);
+    list.appendChild(row);
+  }
+
+  const handle = instaHandle(contact.instagram);
+  if (handle) {
+    const link = document.createElement("a");
+    link.className = "contact-row";
+    link.href = instaUrl(handle);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.appendChild(el("span", null, "Instagram"));
+    link.appendChild(el("span", "val", "@" + handle + " →"));
+    list.appendChild(link);
+  }
+}
+
+function openModal(item) {
+  if (!item) return;
+  const src = safeImage(item.src);
+  if (src) {
+    modalImg.src = src;
+    modalImg.hidden = false;
+  } else {
+    modalImg.removeAttribute("src");
+    modalImg.hidden = true;
+  }
+  modalImg.alt = item.title || "";
+
+  modalTitle.textContent = item.title || "";
+  modalTitle.hidden = !item.title;
+
+  const meta = item.meta || "";
+  modalMeta.textContent = meta;
+  modalMeta.hidden = !meta;
+
+  const desc = item.desc || "";
+  modalDesc.textContent = desc;
+  modalDesc.hidden = !desc;
+
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 }
@@ -893,25 +948,59 @@ function closeModal() {
   modal.setAttribute("aria-hidden", "true");
 }
 
-document.querySelectorAll(".pill").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.dataset.filter;
-    renderGallery();
+function bindStaticUI() {
+  document.querySelectorAll(".pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter || "all";
+      renderGallery();
+    });
   });
-});
 
-document.querySelector(".hero-card").addEventListener("click", () => openModal(0));
-document.getElementById("modalClose").addEventListener("click", closeModal);
-modal.addEventListener("click", e => {
-  if (e.target === modal) closeModal();
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeModal();
-});
+  $("modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+}
 
-renderGallery();
+async function init() {
+  bindStaticUI();
+
+  try {
+    const res = await fetch(DATA_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    SITE = await res.json();
+  } catch (err) {
+    console.error(err);
+    gallery.textContent = "";
+    gallery.appendChild(el("p", "note", "작품 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요."));
+    return;
+  }
+
+  renderHero(SITE);
+  renderStats(SITE);
+  renderGallery();
+  renderBooks(SITE);
+  renderContact(SITE);
+
+  const heroCard = $("heroCard");
+  const hero = SITE.hero || {};
+  heroCard.addEventListener("click", () => {
+    openModal({ src: hero.image, title: hero.caption, meta: hero.captionMeta, desc: "" });
+  });
+  heroCard.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      heroCard.click();
+    }
+  });
+}
+
+init();
 </script>
 </body>
 </html>

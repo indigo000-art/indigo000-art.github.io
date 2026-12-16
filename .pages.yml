@@ -1,0 +1,122 @@
+media:
+  input: assets
+  output: assets
+
+content:
+  - name: site
+    label: 포트폴리오 관리
+    type: file
+    path: data/site.json
+    fields:
+      - name: hero
+        label: 첫 화면 (히어로)
+        type: object
+        fields:
+          - name: eyebrow
+            label: 제목 위 작은 문구
+            type: string
+            description: 예) ILLUSTRATOR · SEOUL
+          - name: titlePrefix
+            label: 큰 제목 1줄
+            type: string
+          - name: titleMain
+            label: 큰 제목 2줄
+            type: string
+          - name: titleHighlight
+            label: 강조할 이름 (색이 들어가요)
+            type: string
+          - name: titleSuffix
+            label: 큰 제목 마지막 말
+            type: string
+          - name: desc
+            label: 소개 문장
+            type: text
+          - name: image
+            label: 대표 사진
+            type: image
+          - name: caption
+            label: 사진 아래 설명
+            type: string
+          - name: captionMeta
+            label: 사진 분류 · 연도
+            type: string
+            description: 예) PERSONAL · 2026
+
+      - name: stats
+        label: 첫 화면 숫자 요약
+        type: object
+        list: true
+        fields:
+          - name: num
+            label: 숫자·단어
+            type: string
+          - name: label
+            label: 설명
+            type: string
+
+      - name: works
+        label: 작품 목록 (Selected Works)
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: 작품 제목
+            type: string
+          - name: cat
+            label: 분류 (화면의 필터와 연결돼요)
+            type: select
+            options:
+              values:
+                - value: personal
+                  label: 개인작
+                - value: book
+                  label: 출판·표지
+                - value: sketch
+                  label: 러프·스케치
+          - name: meta
+            label: 작업 정보
+            type: string
+            description: 예) 스푼북 · 표지 일러스트
+          - name: desc
+            label: 작품 설명 (크게 볼 때 나와요)
+            type: text
+          - name: src
+            label: 작품 이미지
+            type: image
+
+      - name: books
+        label: 도서·클라이언트 목록 (Books & Clients)
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: 책 제목
+            type: string
+          - name: pub
+            label: 출판사·작업 정보
+            type: string
+          - name: badge
+            label: 오른쪽 배지 문구
+            type: string
+            description: 예) 표지·삽화, 진행 중
+          - name: live
+            label: 진행 중인 작업인가요?
+            type: boolean
+            description: 켜면 배지에 주황색이 들어가요.
+
+      - name: contact
+        label: 연락처 (Contact)
+        type: object
+        fields:
+          - name: title
+            label: 제목
+            type: string
+          - name: desc
+            label: 안내 문장
+            type: text
+          - name: email
+            label: 이메일
+            type: string
+          - name: instagram
+            label: 인스타그램 아이디 (@ 없이)
+            type: string

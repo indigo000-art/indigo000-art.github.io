@@ -1,0 +1,141 @@
+{
+  "hero": {
+    "eyebrow": "ILLUSTRATOR · SEOUL",
+    "titlePrefix": "일상의 빛과 온기를 그리는",
+    "titleMain": "일러스트레이터",
+    "titleHighlight": "인디고",
+    "titleSuffix": "입니다.",
+    "desc": "어린이·청소년 동화의 표지와 본문 삽화를 주로 그리며,\n한국의 일상 풍경과 계절의 빛을 담은 개인 작업을 이어가고 있습니다.",
+    "image": "assets/subway_sunset.jpg",
+    "caption": "노을 지는 퇴근길",
+    "captionMeta": "PERSONAL · 2026"
+  },
+  "stats": [
+    {
+      "num": "6.1만+",
+      "label": "Instagram 팔로워"
+    },
+    {
+      "num": "10권+",
+      "label": "출간 표지·삽화"
+    },
+    {
+      "num": "Coloso",
+      "label": "온라인 클래스 연사"
+    }
+  ],
+  "works": [
+    {
+      "title": "노을 지는 퇴근길",
+      "cat": "personal",
+      "catLabel": "개인작",
+      "meta": "개인 일러스트 · 2026",
+      "desc": "지하철 창밖으로 쏟아지는 노을빛과 따뜻한 종이 질감을 살린 일상 일러스트입니다.",
+      "src": "assets/subway_sunset.jpg"
+    },
+    {
+      "title": "《불량 로봇 릭스비》 표지",
+      "cat": "book",
+      "catLabel": "출판·표지",
+      "meta": "스푼북 · 표지 일러스트",
+      "desc": "요리사가 된 귀여운 로봇 릭스비와 아이들의 활기찬 급식실 장면을 담은 표지 작업입니다.",
+      "src": "assets/rixby_cover.jpg"
+    },
+    {
+      "title": "《너와 함께라면 어디든 좋아》",
+      "cat": "book",
+      "catLabel": "출판·표지",
+      "meta": "글·그림 인디고 · 단행본",
+      "desc": "인디고 작가의 글과 그림이 함께 담긴 단행본 표지입니다.",
+      "src": "assets/book_wherever.jpg"
+    },
+    {
+      "title": "푸른 파도 위에서",
+      "cat": "personal",
+      "catLabel": "개인작",
+      "meta": "개인 일러스트 · @_in.dig0",
+      "desc": "시원한 짙은 파랑과 역동적인 파도 물보라가 돋보이는 여름 일러스트입니다.",
+      "src": "assets/waves_girl.jpg"
+    },
+    {
+      "title": "동트는 겨울 평야의 소녀",
+      "cat": "sketch",
+      "catLabel": "러프·스케치",
+      "meta": "개인작 러프 스케치 · 2026",
+      "desc": "차가운 새벽빛 겨울 평야와 동트는 따뜻한 햇살의 대비를 잡은 러프 스케치입니다.",
+      "src": "assets/winter_hanbok_rough.jpg"
+    },
+    {
+      "title": "《리플레이》 표지 러프",
+      "cat": "sketch",
+      "catLabel": "러프·스케치",
+      "meta": "마이디어북스 · 표지 구도 러프",
+      "desc": "학교 복도를 배경으로 밴드 크레센트 친구들의 역동적인 구도를 잡은 표지 러프입니다.",
+      "src": "assets/replay_rough.jpg"
+    },
+    {
+      "title": "겨울밤의 홀리데이",
+      "cat": "sketch",
+      "catLabel": "러프·스케치",
+      "meta": "윈저 일러스트 러프 · 2026",
+      "desc": "눈 내리는 겨울밤 트리 앞에서 춤추는 두 사람과 고양이를 담은 러프 스케치입니다.",
+      "src": "assets/holiday_rough.jpg"
+    }
+  ],
+  "books": [
+    {
+      "name": "《너와 함께라면 어디든 좋아》",
+      "pub": "글·그림 인디고",
+      "badge": "글·그림",
+      "live": false
+    },
+    {
+      "name": "《불량 로봇 릭스비 1·2》",
+      "pub": "스푼북",
+      "badge": "표지·삽화",
+      "live": false
+    },
+    {
+      "name": "《책방거리 수사대 1·2》",
+      "pub": "사계절출판사",
+      "badge": "본문 삽화",
+      "live": false
+    },
+    {
+      "name": "《나의 이상한 업그레이드》",
+      "pub": "조은화 글 · 인디고 그림",
+      "badge": "표지·삽화",
+      "live": false
+    },
+    {
+      "name": "《광대 특공대》 · 《시간 유전자》",
+      "pub": "단행본",
+      "badge": "출간 삽화",
+      "live": false
+    },
+    {
+      "name": "《지금 우리 학교는》",
+      "pub": "북멘토 · 2027.03 출간 예정",
+      "badge": "진행 중",
+      "live": true
+    },
+    {
+      "name": "《리플레이: 꿈을 잃어버린 나에게》",
+      "pub": "마이디어북스",
+      "badge": "표지 진행",
+      "live": true
+    },
+    {
+      "name": "《열두 살, 내 마음이 알고 싶어》",
+      "pub": "창비교육",
+      "badge": "표지 진행",
+      "live": true
+    }
+  ],
+  "contact": {
+    "title": "함께 이야기를 그려요",
+    "desc": "단행본 표지(양면·단면) 및 본문 삽화, 브랜드 일러스트·콘텐츠 협업을 진행합니다.\n원고 개요와 희망 일정을 함께 보내주시면 빠르게 회신드립니다.",
+    "email": "digo_000@naver.com",
+    "instagram": "_in.dig0"
+  }
+}
