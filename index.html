@@ -296,7 +296,7 @@
   }
 
   .hero-mosaic {
-    --gap: clamp(10px, 1.1vw, 14px);
+    --gap: 4px;
     --row: clamp(132px, min(calc((100svh - 300px) / 2), 22vw), 300px);
     display: grid;
     grid-template-columns: 1.15fr 1fr 1fr;
@@ -320,19 +320,19 @@
     overflow: hidden;
   }
 
-  .mosaic-btn {
+  /* 홈 모자이크의 그림은 눌러도 열리지 않습니다(라이트박스 없음).
+     마우스도 손가락도 누를 것이 없는 그림으로 둡니다. */
+  .mosaic-frame {
     display: block;
     position: relative;
     width: 100%;
     height: 100%;
     overflow: hidden;
     border-radius: var(--img-radius);
-    cursor: zoom-in;
+    cursor: default;
   }
 
-  .mosaic-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
-
-  .mosaic-btn img {
+  .mosaic-frame img {
     display: block;
     width: 100%;
     height: 100%;
@@ -344,44 +344,46 @@
   }
 
   @media (hover: hover) {
-    .mosaic-btn:hover img,
-    .mosaic-btn:focus-visible img { transform: scale(1.02); }
+    .mosaic-tile:hover img { transform: scale(1.02); }
   }
 
-  /* 타일 아래쪽에 은은하게 얹히는 작품 제목 · 분류 */
+  /* 그림 위 제목: 그림을 가리지 않도록 왼쪽 아래 모서리에만 붙는
+     아주 작은 직각 미니 라벨 한 줄입니다. 넓게 깔리는 그라디언트나
+     흐림 배경 없이, 글자 크기만큼만 감싸는 박스로 앉힙니다. */
   .mosaic-cap {
     position: absolute;
-    inset: auto 0 0 0;
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 30px 13px 11px;
-    font-size: 11.5px;
-    line-height: 1.4;
+    inset: auto auto 6px 6px;
+    display: block;
+    width: fit-content;
+    max-width: calc(100% - 12px);
+    padding: 3px 6px;
+    font-size: 10px;
+    line-height: 1.2;
     letter-spacing: 0.01em;
     text-align: left;
     color: #ffffff;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0));
+    background: rgba(17, 17, 17, 0.48);
+    border-radius: 0px;
     opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.3s ease;
     pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mosaic-cap .cap-title { font-weight: 600; }
-  .mosaic-cap .cap-meta { font-size: 10.5px; letter-spacing: 0.05em; opacity: 0.8; }
+  /* 미니 라벨에는 제목 한 줄만 남깁니다. */
+  .mosaic-cap .cap-meta { display: none; }
 
   @media (hover: hover) {
-    .mosaic-btn:hover .mosaic-cap,
-    .mosaic-btn:focus-visible .mosaic-cap { opacity: 1; transform: none; }
+    .mosaic-tile:hover .mosaic-cap { opacity: 1; }
   }
 
-  /* 손가락으로 보는 화면에서는 캡션을 은은하게 늘 얹어 두고,
+  /* 손가락으로 보는 화면에서는 미니 라벨을 늘 얹어 두고,
      아래 캡션 줄은 겹치지 않도록 비웁니다. */
   @media (hover: none) {
-    .mosaic-cap { opacity: 1; transform: none; padding-top: 24px; }
+    .mosaic-cap { opacity: 1; }
     .mosaic-foot .hero-cap { display: none; }
   }
 
@@ -406,33 +408,13 @@
       padding-top: clamp(16px, 3vh, 30px);
     }
     .hero-mosaic {
-      --gap: 9px;
+      --gap: 4px;
       --row: clamp(112px, 32vw, 210px);
       grid-template-columns: 1fr 1fr;
     }
     .hero-mosaic[data-count="1"] { grid-template-columns: 1fr; }
     .hero-mosaic[data-count="3"] { grid-template-columns: 1fr 1fr; }
     .mosaic-foot { gap: 10px 14px; }
-    .mosaic-foot .deck-zoom { margin-left: auto; }
-    /* 좁은 타일에서는 캡션을 모서리에 작은 칩처럼 앉힙니다. */
-    .mosaic-cap {
-      inset: auto auto 8px 8px;
-      max-width: calc(100% - 16px);
-      flex-wrap: nowrap;
-      gap: 5px;
-      padding: 3px 7px;
-      font-size: 10px;
-      background: rgba(17, 17, 17, 0.34);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
-    }
-    .mosaic-cap .cap-title {
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .mosaic-cap .cap-meta { font-size: 9.5px; letter-spacing: 0.02em; white-space: nowrap; }
   }
 
   /* 그림 속 4색 팔레트 점 */
@@ -462,21 +444,6 @@
     transform: scale(1.08);
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.16);
   }
-
-  .deck-zoom {
-    padding: 6px 0 3px;
-    font-size: 12px;
-    line-height: 1.4;
-    letter-spacing: 0.01em;
-    color: var(--muted);
-    border-bottom: 1px solid var(--hair);
-    transition: color 0.18s ease, border-color 0.18s ease;
-  }
-
-  .deck-zoom .ext { margin-left: 2px; font-size: 0.95em; }
-
-  .deck-zoom:hover,
-  .deck-zoom:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
 
   /* ── Works · Personal · Books (전용 화면) ────────────────── */
   .works,
@@ -1074,7 +1041,6 @@
             <span class="cap-meta" id="deckMeta"></span>
           </p>
           <div class="deck-palette" id="deckPalette" role="group" aria-label="작품 대표 색"></div>
-          <button class="deck-zoom" id="deckZoom" type="button">크게 보기 <span class="ext" aria-hidden="true">↗</span></button>
         </div>
       </div>
       <button class="hero-btn" id="heroBtn" type="button">
@@ -1523,8 +1489,8 @@ function initWarmth() {
 
 /* ── 히어로 (비대칭 모자이크) ──────────────────────────────
    대표 작품(hero.deck)을 크기가 다른 타일로 짜맞춥니다. 장수가
-   바뀌면 칸 나누기가 따라 바뀌고, 타일을 누르면 라이트박스에서
-   ‹ › 로 모자이크의 다른 작품을 이어서 볼 수 있습니다. */
+   바뀌면 칸 나누기가 따라 바뀌고, 타일은 누를 수 없는 그림으로
+   두어 마우스를 올리면 그 작품의 색만 팔레트에 걸립니다. */
 const MOSAIC_NARROW = "(max-width: 680px)";
 let DECK = [];          // 첫 화면 모자이크 작품 (이미지가 있는 것만)
 let deckIndex = 0;      // 지금 팔레트·캡션이 걸린 타일 번호
@@ -1532,11 +1498,6 @@ let mosaicNarrow = false;
 
 if (typeof window.matchMedia === "function") {
   mosaicNarrow = window.matchMedia(MOSAIC_NARROW).matches;
-}
-
-/* 모자이크 타일 한 장을 라이트박스가 읽는 작품 모양으로 바꿉니다. */
-function deckWork(item) {
-  return { title: item.caption || "", meta: item.meta || "", src: item.image };
 }
 
 /* 장수에 따라 타일이 차지할 칸을 정합니다. 넓은 화면은 3열,
@@ -1651,12 +1612,9 @@ function renderHero(site) {
   const mosaic = $("heroMosaic");
   mosaic.textContent = "";
   DECK.forEach((item, i) => {
-    const tile = el("figure", "mosaic-tile");
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "mosaic-btn";
-    btn.setAttribute("aria-label",
-      (item.caption || "대표 작품") + " 크게 보기 (" + (i + 1) + " / " + DECK.length + ")");
+    // 누를 수 없는 그림 한 장: 라이트박스를 열지 않습니다.
+    const tile = el("div", "mosaic-tile");
+    const frame = el("div", "mosaic-frame");
 
     const img = document.createElement("img");
     img.src = item.image;
@@ -1665,18 +1623,15 @@ function renderHero(site) {
     img.loading = i < 3 ? "eager" : "lazy";
     img.draggable = false;
     if (i === 0) img.fetchPriority = "high";
-    btn.appendChild(img);
+    frame.appendChild(img);
 
     const cap = el("span", "mosaic-cap");
     if (item.caption) cap.appendChild(el("span", "cap-title", item.caption));
     if (item.meta) cap.appendChild(el("span", "cap-meta", item.meta));
-    btn.appendChild(cap);
+    frame.appendChild(cap);
 
-    // 타일을 누르면 이 모자이크 전체를 라이트박스에서 넘겨 봅니다.
-    btn.addEventListener("click", () => openLightbox(i, DECK.map(deckWork)));
-    // 마우스를 올리거나 포커스를 주면 그 작품의 색으로 팔레트가 바뀝니다.
-    btn.addEventListener("mouseenter", () => setActiveTile(i));
-    btn.addEventListener("focus", () => setActiveTile(i));
+    // 마우스를 올리면 그 작품의 색으로 팔레트와 배경 온기가 바뀝니다.
+    tile.addEventListener("mouseenter", () => setActiveTile(i));
 
     // 그림이 준비되면 그 그림에서 팔레트를 뽑습니다. (로드 전에는 기본 팔레트)
     const capture = () => {
@@ -1688,7 +1643,7 @@ function renderHero(site) {
     img.addEventListener("load", capture);
     if (img.complete && img.naturalWidth) capture();
 
-    tile.appendChild(btn);
+    tile.appendChild(frame);
     mosaic.appendChild(tile);
   });
 
@@ -2257,12 +2212,8 @@ function bindStaticUI() {
   $("lbPrev").addEventListener("click", () => stepLightbox(-1));
   $("lbNext").addEventListener("click", () => stepLightbox(1));
 
-  // 첫 화면 모자이크: 타일을 누르면 라이트박스에서 이어 보고,
+  // 첫 화면 모자이크는 누를 수 없는 그림입니다(라이트박스 없음).
   // 마우스를 올린 타일의 색으로 팔레트와 배경 온기가 바뀝니다.
-  $("deckZoom").addEventListener("click", () => {
-    if (!DECK.length) return;
-    openLightbox(deckIndex, DECK.map(deckWork));
-  });
   $("heroMosaic").addEventListener("mouseleave", () => setActiveTile(0));
 
   // 창 폭이 좁은 화면(2열)과 넓은 화면(3열)을 오가면 칸 나누기를 다시 겁니다.
