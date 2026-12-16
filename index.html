@@ -715,6 +715,10 @@
 
   .lb-desc:empty { display: none; }
 
+  /* 도서 라이트박스: 표지와 제목·참여 내용·링크가 한 화면에 들어오도록 조금 줄입니다. */
+  #lightbox.is-book .lb-main img { max-height: 66vh; }
+  #lightbox.is-book .lb-caption { margin-top: clamp(18px, 2.8vh, 28px); }
+
   .lb-link {
     display: inline-flex;
     align-items: center;
@@ -1505,6 +1509,7 @@ function openLightbox(index, list) {
   $("lbLink").removeAttribute("href");
 
   const box = $("lightbox");
+  box.classList.remove("is-book");
   box.setAttribute("aria-label", "작품 상세 보기");
   box.classList.add("open");
   box.setAttribute("aria-hidden", "false");
@@ -1556,6 +1561,7 @@ function openBookLightbox(index, list) {
   renderDetails(book.name || "", []);   // 도서에는 디테일 샷 그리드가 없습니다.
 
   const box = $("lightbox");
+  box.classList.add("is-book");
   box.setAttribute("aria-label", "도서 상세 보기");
   box.classList.add("open");
   box.setAttribute("aria-hidden", "false");
@@ -1608,6 +1614,7 @@ function renderDetails(title, details) {
 function closeLightbox() {
   if (lightboxObserver) lightboxObserver.disconnect();
   $("lightbox").classList.remove("open");
+  $("lightbox").classList.remove("is-book");
   $("lightbox").setAttribute("aria-hidden", "true");
   document.body.classList.remove("lock");
   lbIndex = -1;
