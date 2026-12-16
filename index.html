@@ -311,6 +311,15 @@
   .hero-mosaic[data-count="2"] { grid-template-columns: 1fr 1fr; }
   .hero-mosaic[data-count="3"] { grid-template-columns: 1.15fr 1fr; }
 
+  /* 칸 모양(span)을 직접 고른 작품이 하나라도 있으면 균등한 3열에
+     dense 배치로 채워 빈칸을 메우고, 고른 모양대로 늘입니다.
+     (타일의 grid-column·grid-row는 스크립트가 걸어 줍니다) */
+  .hero-mosaic.is-manual {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: dense;
+    max-width: 1120px;
+  }
+
   .mosaic-tile {
     position: relative;
     min-width: 0;
@@ -414,6 +423,11 @@
     }
     .hero-mosaic[data-count="1"] { grid-template-columns: 1fr; }
     .hero-mosaic[data-count="3"] { grid-template-columns: 1fr 1fr; }
+    /* 모바일 2열에서는 가로로 넓힌 칸도 2열을 넘지 않게 둡니다. */
+    .hero-mosaic.is-manual {
+      grid-template-columns: 1fr 1fr;
+      max-width: none;
+    }
     .mosaic-foot { gap: 10px 14px; }
   }
 
@@ -1496,12 +1510,35 @@ let DECK = [];          // 첫 화면 모자이크 작품 (이미지가 있는 �
 let deckIndex = 0;      // 지금 팔레트·캡션이 걸린 타일 번호
 let mosaicNarrow = false;
 
+/* 시선 위치(focus): 칸에 맞춰 자를 때 어느 부분을 남길지 정합니다.
+   고르지 않았거나 center면 가운데 그대로입니다. */
+const FOCUS_POSITION = {
+  center: "50% 50%",
+  top: "50% 15%",
+  bottom: "50% 85%",
+  left: "15% 50%",
+  right: "85% 50%"
+};
+
+/* CMS에서 고른 값이 아닌 것이 들어와도 자동 배치·가운데로 안전하게
+   되돌립니다. */
+function normalizeSpan(value) {
+  const key = String(value || "").trim().toLowerCase();
+  return key === "tall" || key === "wide" || key === "big" || key === "square" ? key : "auto";
+}
+
+function normalizeFocus(value) {
+  const key = String(value || "").trim().toLowerCase();
+  return Object.prototype.hasOwnProperty.call(FOCUS_POSITION, key) ? key : "center";
+}
+
 if (typeof window.matchMedia === "function") {
   mosaicNarrow = window.matchMedia(MOSAIC_NARROW).matches;
 }
 
-/* 장수에 따라 타일이 차지할 칸을 정합니다. 넓은 화면은 3열,
-   좁은 화면은 2열이며 어느 장수에서도 빈칸이 생기지 않게 나눕니다. */
+/* 칸 모양(span)을 직접 고르지 않은(auto) 작품에만 장수에 따라
+   타일이 차지할 칸을 정합니다. 넓은 화면은 3열, 좁은 화면은 2열이며
+   어느 장수에서도 빈칸이 생기지 않게 나눕니다. */
 function mosaicCells(n, narrow) {
   const cells = [];
   const push = (col, row) => cells.push({ col: col, row: row });
@@ -1540,11 +1577,40 @@ function mosaicCells(n, narrow) {
   return cells;
 }
 
-/* 칸 나누기를 지금 화면 폭과 장수에 맞춰 다시 겁니다. */
+/* 수동으로 고른 칸 모양(span)이 하나라도 있으면 자동 칸 나누기 대신
+   고른 모양 그대로 배치합니다. 값이 없거나 auto면 자동 배치입니다. */
+const SPAN_CELLS = {
+  tall: { col: 1, row: 2 },
+  wide: { col: 2, row: 1 },
+  big: { col: 2, row: 2 },
+  square: { col: 1, row: 1 }
+};
+
+function mosaicHasManualSpan() {
+  return DECK.some((item) => item.span !== "auto");
+}
+
+/* 칸 나누기를 지금 화면 폭과 장수(또는 고른 칸 모양)에 맞춰 다시 겁니다. */
 function applyMosaicLayout() {
   const mosaic = $("heroMosaic");
   const tiles = [...mosaic.children];
   mosaic.dataset.count = String(tiles.length);
+
+  const manual = mosaicHasManualSpan();
+  mosaic.classList.toggle("is-manual", manual);
+
+  if (manual) {
+    // 좁은 화면은 2열이라 가로 칸은 2칸까지만 넓힙니다(넘침 방지).
+    const maxCols = mosaicNarrow ? 2 : 3;
+    tiles.forEach((tile) => {
+      const cell = SPAN_CELLS[tile.dataset.span] || SPAN_CELLS.square;
+      const col = Math.min(cell.col, maxCols);
+      tile.style.gridColumn = col > 1 ? "span " + col : "";
+      tile.style.gridRow = cell.row > 1 ? "span " + cell.row : "";
+    });
+    return;
+  }
+
   mosaicCells(tiles.length, mosaicNarrow).forEach((cell, i) => {
     const tile = tiles[i];
     if (!tile) return;
@@ -1577,6 +1643,8 @@ function renderHero(site) {
       image: safeImage(item.image),
       caption: String(item.caption || "").trim(),
       meta: String(item.meta || "").trim(),
+      span: normalizeSpan(item.span),
+      focus: normalizeFocus(item.focus),
       palette: null
     }));
 
@@ -1616,9 +1684,13 @@ function renderHero(site) {
     const tile = el("div", "mosaic-tile");
     const frame = el("div", "mosaic-frame");
 
+    // 고른 칸 모양과 시선 위치를 타일에 걸어 둡니다.
+    tile.dataset.span = item.span;
+
     const img = document.createElement("img");
     img.src = item.image;
     img.alt = item.caption ? item.caption + " 일러스트" : "대표 작품";
+    img.style.objectPosition = FOCUS_POSITION[item.focus];
     img.decoding = "async";
     img.loading = i < 3 ? "eager" : "lazy";
     img.draggable = false;

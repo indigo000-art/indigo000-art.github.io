@@ -60,6 +60,40 @@ content:
                 label: 분류 · 연도
                 type: string
                 description: 예) PERSONAL · 2026
+              - name: span
+                label: 칸 모양
+                type: select
+                default: auto
+                description: 모자이크에서 차지할 칸 모양을 직접 골라요.
+                options:
+                  values:
+                    - value: auto
+                      label: 자동 배치
+                    - value: tall
+                      label: 세로로 크게 (1×2)
+                    - value: wide
+                      label: 가로로 넓게 (2×1)
+                    - value: big
+                      label: 크게 (2×2)
+                    - value: square
+                      label: 기본 한 칸 (1×1)
+              - name: focus
+                label: 시선 위치 (안 잘리게)
+                type: select
+                default: center
+                description: 칸에 맞출 때 어느 부분을 중심으로 남길지 골라요.
+                options:
+                  values:
+                    - value: center
+                      label: 가운데
+                    - value: top
+                      label: 위쪽 (얼굴·하늘)
+                    - value: bottom
+                      label: 아래쪽
+                    - value: left
+                      label: 왼쪽
+                    - value: right
+                      label: 오른쪽
 
       - name: stats
         label: 첫 화면 숫자 요약
