@@ -8,7 +8,29 @@
     "desc": "어린이·청소년 동화의 표지와 본문 삽화를 주로 그리며,\n한국의 일상 풍경과 계절의 빛을 담은 개인 작업을 이어가고 있습니다.",
     "image": "assets/subway_sunset.jpg",
     "caption": "노을 지는 퇴근길",
-    "captionMeta": "PERSONAL · 2026"
+    "captionMeta": "PERSONAL · 2026",
+    "deck": [
+      {
+        "image": "assets/subway_sunset.jpg",
+        "caption": "노을 지는 퇴근길",
+        "meta": "PERSONAL · 2026"
+      },
+      {
+        "image": "assets/드라이빙.jpeg",
+        "caption": "드라이빙",
+        "meta": "PERSONAL · 2026"
+      },
+      {
+        "image": "assets/sunset.jpeg",
+        "caption": "퇴근길",
+        "meta": "PERSONAL · 2026"
+      },
+      {
+        "image": "assets/rixby_cover.jpg",
+        "caption": "불량 로봇 릭스비 1",
+        "meta": "BOOK COVER · 2026"
+      }
+    ]
   },
   "stats": [
     {

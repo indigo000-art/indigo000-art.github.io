@@ -277,6 +277,182 @@
 
   .hero-cap .cap-title { color: var(--muted); }
 
+  /* ── 히어로 아트 카드 덱 ─────────────────────────────────── */
+  .hero-deck {
+    /* 카드 높이: 화면 높이와 가로 폭(뒤 카드가 기울어져도 화면 밖으로 나가지 않을 폭)에 맞춰 줄입니다. */
+    --deck-h: min(60vh, 620px, calc((100vw - 2 * var(--pad) - 80px) / 0.75));
+    --deck-h: min(60svh, 620px, calc((100vw - 2 * var(--pad) - 80px) / 0.75));
+    --deck-w: calc(var(--deck-h) * 0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(12px, 2vh, 18px);
+    max-width: 100%;
+  }
+
+  .deck-stage {
+    --drag-x: 0px;
+    --drag-rot: 0deg;
+    position: relative;
+    width: calc(var(--deck-w) + 56px);
+    height: calc(var(--deck-h) + 24px);
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .deck-stage.is-dragging { cursor: grabbing; }
+
+  .deck-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--deck-w);
+    height: var(--deck-h);
+    margin: 0;
+    border-radius: var(--img-radius);
+    background: #f2f2f2;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(18px) scale(0.86);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.5s ease;
+    will-change: transform, opacity;
+  }
+
+  .deck-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--img-radius);
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* 앞 카드: 정면, 은은한 그림자 */
+  .deck-card[data-pos="0"] {
+    opacity: 1;
+    z-index: 3;
+    transform: translate(calc(-50% + var(--drag-x)), -50%) rotate(var(--drag-rot)) scale(1);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 뒤 카드: 살짝 기울고 어긋나 엽서처럼 겹쳐진 두 장 */
+  .deck-card[data-pos="1"] {
+    opacity: 1;
+    z-index: 2;
+    transform: translate(-50%, -50%) translate(28px, 8px) rotate(3deg) scale(0.95);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+  }
+
+  .deck-card[data-pos="2"] {
+    opacity: 1;
+    z-index: 1;
+    transform: translate(-50%, -50%) translate(-26px, 15px) rotate(-3.2deg) scale(0.91);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+  }
+
+  /* 세 번째 뒤 카드부터는 겹친 사이에 숨겨 둡니다. */
+  .deck-card[data-pos="3"] {
+    opacity: 0;
+    z-index: 0;
+    transform: translate(-50%, -50%) translate(0, 22px) scale(0.86);
+  }
+
+  /* 끄는 동안에는 앞 카드가 손가락을 바로 따라옵니다. */
+  .deck-stage.is-dragging .deck-card[data-pos="0"] { transition: none; }
+
+  /* 호버하면 뒤 카드들이 살짝 벌어지고 앞 카드가 떠오릅니다. */
+  @media (hover: hover) {
+    .deck-stage:hover .deck-card[data-pos="0"] {
+      transform: translate(calc(-50% + var(--drag-x)), calc(-50% - 4px)) rotate(var(--drag-rot)) scale(1.012);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.10);
+    }
+    .deck-stage:hover .deck-card[data-pos="1"] {
+      transform: translate(-50%, -50%) translate(40px, 6px) rotate(3.8deg) scale(0.95);
+    }
+    .deck-stage:hover .deck-card[data-pos="2"] {
+      transform: translate(-50%, -50%) translate(-38px, 13px) rotate(-4deg) scale(0.91);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero-deck { gap: 12px; }
+    .deck-stage {
+      width: calc(var(--deck-w) + 40px);
+      height: calc(var(--deck-h) + 18px);
+    }
+    .deck-card[data-pos="1"] {
+      transform: translate(-50%, -50%) translate(16px, 6px) rotate(2.6deg) scale(0.95);
+    }
+    .deck-card[data-pos="2"] {
+      transform: translate(-50%, -50%) translate(-14px, 12px) rotate(-2.8deg) scale(0.91);
+    }
+  }
+
+  .deck-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .deck-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+    transition: color 0.18s ease;
+  }
+
+  .deck-arrow:hover,
+  .deck-arrow:focus-visible { color: var(--ink); }
+
+  .deck-count {
+    min-width: 44px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deck-sep {
+    width: 1px;
+    height: 10px;
+    margin: 0 8px;
+    background: var(--hair);
+  }
+
+  .deck-zoom {
+    padding: 6px 0 3px;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--hair);
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .deck-zoom .ext { margin-left: 2px; font-size: 0.95em; }
+
+  .deck-zoom:hover,
+  .deck-zoom:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
+
   /* ── Works · Personal · Books (전용 화면) ────────────────── */
   .works,
   .personal,
@@ -866,13 +1042,27 @@
 
   <section class="hero" id="hero" aria-label="대표 작품">
     <figure class="hero-fig" id="heroFig" hidden>
+      <div class="hero-deck" id="heroDeck" hidden>
+        <div class="deck-stage" id="deckStage" role="group" aria-roledescription="카드 덱" aria-label="대표 작품 카드 덱"></div>
+        <p class="hero-cap deck-cap" id="deckCap">
+          <span class="cap-title" id="deckCaption"></span>
+          <span class="cap-meta" id="deckMeta"></span>
+        </p>
+        <div class="deck-bar">
+          <button class="deck-arrow" id="deckPrev" type="button" aria-label="이전 카드">‹</button>
+          <span class="deck-count" id="deckCount" aria-live="polite" aria-atomic="true">1 / 1</span>
+          <button class="deck-arrow" id="deckNext" type="button" aria-label="다음 카드">›</button>
+          <span class="deck-sep" id="deckSep" aria-hidden="true"></span>
+          <button class="deck-zoom" id="deckZoom" type="button">크게 보기 <span class="ext" aria-hidden="true">↗</span></button>
+        </div>
+      </div>
       <button class="hero-btn" id="heroBtn" type="button">
         <img id="heroImg" alt="">
       </button>
-      <figcaption class="hero-cap">
+      <figcaption class="hero-cap" id="heroCap">
         <span class="cap-title" id="heroCaption"></span>
         <span class="cap-meta" id="heroCaptionMeta"></span>
-    </figcaption>
+      </figcaption>
     </figure>
   </section>
 
@@ -1126,26 +1316,168 @@ function refreshGalleryReveals() {
   armGalleryReveal($("bookGallery"));
 }
 
-/* ── 히어로 ────────────────────────────────────────────── */
+/* ── 히어로 (아트 카드 덱) ──────────────────────────────── */
+let DECK = [];          // 첫 화면 카드 덱 (이미지가 있는 것만)
+let deckIndex = 0;      // 앞에 놓인 카드 번호
+let deckDrag = null;    // 포인터로 카드를 넘기는 중
+let deckDragEndedAt = 0;
+
+/* 덱 카드 한 장을 라이트박스가 읽는 작품 모양으로 바꿉니다. */
+function deckWork(item) {
+  return { title: item.caption || "", meta: item.meta || "", src: item.image };
+}
+
 function renderHero(site) {
   const hero = site.hero || {};
-  const src = safeImage(hero.image);
+  const single = safeImage(hero.image);
+  const rawDeck = Array.isArray(hero.deck) ? hero.deck : [];
 
-  $("heroCaption").textContent = hero.caption || "";
-  $("heroCaptionMeta").textContent = hero.captionMeta ? "· " + hero.captionMeta : "";
+  DECK = rawDeck
+    .filter((item) => item && safeImage(item.image))
+    .map((item) => ({
+      image: safeImage(item.image),
+      caption: String(item.caption || "").trim(),
+      meta: String(item.meta || "").trim()
+    }));
 
-  if (!src) {
-    $("hero").hidden = true;
+  // 덱이 비어 있으면 기존 대표 이미지 한 장만 보여 줍니다.
+  if (!DECK.length) {
+    $("heroDeck").hidden = true;
+    $("heroCaption").textContent = hero.caption || "";
+    $("heroCaptionMeta").textContent = hero.captionMeta ? "· " + hero.captionMeta : "";
+
+    if (!single) {
+      $("hero").hidden = true;
+      return;
+    }
+
+    const img = $("heroImg");
+    img.src = single;
+    img.alt = hero.caption ? hero.caption + " 일러스트" : "대표 작품";
+    const btn = $("heroBtn");
+    btn.hidden = false;
+    btn.setAttribute("aria-label", (hero.caption || "대표 작품") + " 크게 보기");
+    btn.addEventListener("click", () => openLightbox(-1));
+    $("heroCap").hidden = false;
+    $("hero").hidden = false;
+    $("heroFig").hidden = false;
     return;
   }
 
-  const img = $("heroImg");
-  img.src = src;
-  img.alt = hero.caption ? hero.caption + " 일러스트" : "대표 작품";
-  $("heroBtn").setAttribute("aria-label", (hero.caption || "대표 작품") + " 크게 보기");
-  $("heroBtn").addEventListener("click", () => openLightbox(-1));
+  $("heroBtn").hidden = true;
+  $("heroCap").hidden = true;
+
+  const stage = $("deckStage");
+  stage.textContent = "";
+  DECK.forEach((item, i) => {
+    const card = el("figure", "deck-card");
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = item.caption ? item.caption + " 일러스트" : "대표 작품";
+    img.decoding = "async";
+    img.loading = "eager";
+    img.draggable = false;
+    if (i === 0) img.fetchPriority = "high";
+    card.appendChild(img);
+    stage.appendChild(card);
+  });
+
+  deckIndex = 0;
+  paintDeck();
+
+  $("heroDeck").hidden = false;
   $("hero").hidden = false;
   $("heroFig").hidden = false;
+}
+
+/* 현재 앞 카드를 기준으로 카드마다 겹쳐진 순서(data-pos)를 다시 매깁니다. */
+function paintDeck() {
+  const cards = [...$("deckStage").children];
+  const n = DECK.length;
+  cards.forEach((card, i) => {
+    const pos = ((i - deckIndex) % n + n) % n;
+    // 앞 카드(0)와 뒤에 겹쳐 보이는 두 장(1, 2)만 보이고, 나머지는 깊숙이 숨깁니다.
+    card.dataset.pos = String(pos > 2 ? 3 : pos);
+    card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+  });
+
+  const item = DECK[deckIndex] || {};
+  $("deckCaption").textContent = item.caption || "";
+  $("deckMeta").textContent = item.meta ? "· " + item.meta : "";
+  $("deckCount").textContent = (deckIndex + 1) + " / " + n;
+  $("deckStage").setAttribute("aria-label",
+    (item.caption || "대표 작품") + " 카드 덱 (" + (deckIndex + 1) + " / " + n + ")");
+
+  // 카드가 한 장뿐이면 넘기기 컨트롤은 숨깁니다.
+  const multi = n > 1;
+  $("deckPrev").hidden = !multi;
+  $("deckNext").hidden = !multi;
+  $("deckCount").hidden = !multi;
+  $("deckSep").hidden = !multi;
+}
+
+function stepDeck(delta) {
+  const n = DECK.length;
+  if (n < 2) return;
+  deckIndex = ((deckIndex + delta) % n + n) % n;
+  paintDeck();
+}
+
+/* 홈 화면에서 덱이 지금 화면에 보일 때만 키보드 좌우 화살표로 넘깁니다. */
+function deckInView() {
+  if (DECK.length < 2) return false;
+  if ($("hero").hidden) return false;
+  if (document.body.dataset.view !== "home") return false;
+  const rect = $("deckStage").getBoundingClientRect();
+  return rect.bottom > 0 && rect.top < window.innerHeight;
+}
+
+/* 포인터(마우스·터치)로 카드를 끌어 넘기기 */
+function deckPointerDown(e) {
+  if (DECK.length < 2 || deckDrag) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  deckDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
+}
+
+function deckPointerMove(e) {
+  if (!deckDrag || e.pointerId !== deckDrag.id) return;
+  const dx = e.clientX - deckDrag.x;
+  const dy = e.clientY - deckDrag.y;
+  if (!deckDrag.active) {
+    // 아직 움직임이 작거나 세로 우세면 가로 넘기기인지 정하지 않고 기다립니다.
+    // (터치에서 세로로 스크롤하기 시작하면 브라우저가 pointercancel을 보내 취소됩니다.)
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dx) <= Math.abs(dy)) return;
+    deckDrag.active = true;
+    deckDrag.start = dx;   // 가로 드래그로 인정된 지점 (카드가 튀지 않게 여기서부터 따라옵니다)
+    const stage = $("deckStage");
+    stage.classList.add("is-dragging");
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  deckDrag.dx = dx;
+  const stage = $("deckStage");
+  const limit = stage.clientWidth * 0.55;
+  const move = Math.max(-limit, Math.min(limit, dx - deckDrag.start));
+  stage.style.setProperty("--drag-x", move + "px");
+  stage.style.setProperty("--drag-rot", (move * 0.045).toFixed(2) + "deg");
+}
+
+function deckPointerEnd(e, cancelled) {
+  if (!deckDrag || (e && e.pointerId !== deckDrag.id)) return;
+  const drag = deckDrag;
+  deckDrag = null;
+  if (!drag.active) return;
+
+  const stage = $("deckStage");
+  stage.classList.remove("is-dragging");
+  stage.style.setProperty("--drag-x", "0px");
+  stage.style.setProperty("--drag-rot", "0deg");
+  deckDragEndedAt = performance.now();
+  if (cancelled) return;
+
+  // 충분히 넘기면 다음/이전 카드로, 살짝만 움직였으면 제자리로 돌아옵니다.
+  const threshold = Math.min(72, stage.clientWidth * 0.18);
+  if (Math.abs(drag.dx) >= threshold) stepDeck(drag.dx < 0 ? 1 : -1);
 }
 
 /* ── 작품 갤러리 ────────────────────────────────────────── */
@@ -1727,6 +2059,30 @@ function bindStaticUI() {
   $("lbPrev").addEventListener("click", () => stepLightbox(-1));
   $("lbNext").addEventListener("click", () => stepLightbox(1));
 
+  // 첫 화면 카드 덱: 앞 카드 클릭·터치 스와이프·좌우 버튼·키보드 화살표로 순환합니다.
+  $("deckPrev").addEventListener("click", () => stepDeck(-1));
+  $("deckNext").addEventListener("click", () => stepDeck(1));
+  $("deckZoom").addEventListener("click", () => {
+    if (!DECK.length) return;
+    openLightbox(deckIndex, DECK.map(deckWork));
+  });
+
+  const deckStage = $("deckStage");
+  deckStage.addEventListener("click", () => {
+    if (DECK.length < 2) return;
+    // 방금 넘긴 드래그 뒤에 따라오는 click은 두 번 넘기지 않습니다.
+    if (performance.now() - deckDragEndedAt < 250) return;
+    stepDeck(1);
+  });
+  deckStage.addEventListener("pointerdown", deckPointerDown);
+  deckStage.addEventListener("pointermove", deckPointerMove);
+  deckStage.addEventListener("pointerup", (e) => deckPointerEnd(e, false));
+  deckStage.addEventListener("pointercancel", (e) => deckPointerEnd(e, true));
+  deckStage.addEventListener("pointerleave", () => {
+    if (deckDrag && !deckDrag.active) deckDrag = null;
+  });
+  deckStage.addEventListener("dragstart", (e) => e.preventDefault());
+
   $("menuBtn").addEventListener("click", () => {
     if (menuOpen) closeMenu(true);
     else openMenu();
@@ -1759,21 +2115,29 @@ function bindStaticUI() {
       if (e.key === "Tab") trapMenuFocus(e);
       return;
     }
-    if (!$("lightbox").classList.contains("open")) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeLightbox();
+    if ($("lightbox").classList.contains("open")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLightbox();
+        return;
+      }
+      // 좌우 키는 이전/다음 작품 이동으로 단순하게 동작합니다.
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepLightbox(1);
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepLightbox(-1);
+      }
       return;
     }
-    // 좌우 키는 이전/다음 작품 이동으로 단순하게 동작합니다.
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      stepLightbox(1);
-    }
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      stepLightbox(-1);
-    }
+    // 홈 화면 카드 덱: 덱이 화면에 보이면 좌우 화살표로 카드를 넘깁니다.
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (!deckInView()) return;
+    e.preventDefault();
+    stepDeck(e.key === "ArrowRight" ? 1 : -1);
   });
 }
 

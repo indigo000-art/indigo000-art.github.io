@@ -41,6 +41,25 @@ content:
             label: 사진 분류 · 연도
             type: string
             description: 예) PERSONAL · 2026
+          - name: deck
+            label: 첫 화면 카드 덱 (여러 장 넘기기)
+            type: object
+            description: 여기에 여러 장을 넣으면 홈 화면에서 엽서처럼 겹쳐져 넘겨 볼 수 있어요.
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{caption}'
+            fields:
+              - name: image
+                label: 대표 이미지
+                type: image
+              - name: caption
+                label: 작품 제목
+                type: string
+              - name: meta
+                label: 분류 · 연도
+                type: string
+                description: 예) PERSONAL · 2026
 
       - name: stats
         label: 첫 화면 숫자 요약
