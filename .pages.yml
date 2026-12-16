@@ -42,9 +42,9 @@ content:
             type: string
             description: 예) PERSONAL · 2026
           - name: deck
-            label: 첫 화면 카드 덱 (여러 장 넘기기)
+            label: 첫 화면 모자이크 갤러리 (여러 장 배치)
             type: object
-            description: 여기에 여러 장을 넣으면 홈 화면에서 엽서처럼 겹쳐져 넘겨 볼 수 있어요.
+            description: 여기에 넣은 그림들이 홈 화면에 크기가 다른 비대칭 모자이크로 한눈에 배치돼요.
             list:
               collapsible:
                 collapsed: true

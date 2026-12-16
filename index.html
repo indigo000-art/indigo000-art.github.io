@@ -245,6 +245,7 @@
     flex-direction: column;
     align-items: center;
     gap: clamp(16px, 2.6vh, 26px);
+    width: 100%;
     max-width: 100%;
   }
 
@@ -316,123 +317,131 @@
     opacity: 0.04;
   }
 
-  /* ── 히어로 아트 카드 덱 ─────────────────────────────────── */
+  /* ── 히어로 모자이크 (비대칭 화보 그리드) ───────────────────
+     크기가 다른 대표 일러스트를 직각 모서리(var(--img-radius))로
+     한 폭의 화보처럼 짜맞춥니다. 칸 나누기는 장수(data-count)와
+     화면 폭에 맞춰 스크립트가 걸고, 여기서는 그릇의 열·행 높이·간격만
+     정합니다. (3장: 왼쪽 세로로 긴 1칸 + 오른쪽 위아래 2칸) */
   .hero-deck {
-    /* 카드 높이: 화면 높이와 가로 폭(뒤 카드가 기울어져도 화면 밖으로 나가지 않을 폭)에 맞춰 줄입니다. */
-    --deck-h: min(60vh, 620px, calc((100vw - 2 * var(--pad) - 80px) / 0.75));
-    --deck-h: min(60svh, 620px, calc((100vw - 2 * var(--pad) - 80px) / 0.75));
-    --deck-w: calc(var(--deck-h) * 0.75);
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(12px, 2vh, 18px);
-    max-width: 100%;
   }
 
-  .deck-stage {
-    --drag-x: 0px;
-    --drag-rot: 0deg;
+  .hero-mosaic {
+    --gap: clamp(10px, 1.1vw, 14px);
+    --row: clamp(132px, min(calc((100svh - 300px) / 2), 22vw), 300px);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-auto-rows: var(--row);
+    gap: var(--gap);
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .hero-mosaic[data-count="1"] { grid-template-columns: 1fr; max-width: 760px; }
+  .hero-mosaic[data-count="2"] { grid-template-columns: 1fr 1fr; }
+  .hero-mosaic[data-count="3"] { grid-template-columns: 1.15fr 1fr; }
+
+  .mosaic-tile {
     position: relative;
-    width: calc(var(--deck-w) + 56px);
-    height: calc(var(--deck-h) + 24px);
-    touch-action: pan-y;
-    -webkit-user-select: none;
-    user-select: none;
-    cursor: pointer;
-  }
-
-  .deck-stage.is-dragging { cursor: grabbing; }
-
-  .deck-card {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--deck-w);
-    height: var(--deck-h);
-    margin: 0;
-    border-radius: var(--img-radius);
+    min-width: 0;
+    min-height: 0;
     background: #f2f2f2;
+    border-radius: var(--img-radius);
     overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, -50%) translateY(18px) scale(0.86);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
-    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.5s ease;
-    will-change: transform, opacity;
   }
 
-  .deck-card img {
+  .mosaic-btn {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--img-radius);
+    cursor: zoom-in;
+  }
+
+  .mosaic-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+
+  .mosaic-btn img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: var(--img-radius);
-    pointer-events: none;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
     -webkit-user-drag: none;
-    user-select: none;
   }
 
-  /* 앞 카드: 정면, 은은한 그림자 */
-  .deck-card[data-pos="0"] {
-    opacity: 1;
-    z-index: 3;
-    transform: translate(calc(-50% + var(--drag-x)), -50%) rotate(var(--drag-rot)) scale(1);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.08);
-  }
-
-  /* 뒤 카드: 살짝 기울고 어긋나 엽서처럼 겹쳐진 두 장 */
-  .deck-card[data-pos="1"] {
-    opacity: 1;
-    z-index: 2;
-    transform: translate(-50%, -50%) translate(28px, 8px) rotate(3deg) scale(0.95);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
-  }
-
-  .deck-card[data-pos="2"] {
-    opacity: 1;
-    z-index: 1;
-    transform: translate(-50%, -50%) translate(-26px, 15px) rotate(-3.2deg) scale(0.91);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
-  }
-
-  /* 세 번째 뒤 카드부터는 겹친 사이에 숨겨 둡니다. */
-  .deck-card[data-pos="3"] {
-    opacity: 0;
-    z-index: 0;
-    transform: translate(-50%, -50%) translate(0, 22px) scale(0.86);
-  }
-
-  /* 끄는 동안에는 앞 카드가 손가락을 바로 따라옵니다. */
-  .deck-stage.is-dragging .deck-card[data-pos="0"] { transition: none; }
-
-  /* 호버하면 뒤 카드들이 살짝 벌어지고 앞 카드가 떠오릅니다. */
   @media (hover: hover) {
-    .deck-stage:hover .deck-card[data-pos="0"] {
-      transform: translate(calc(-50% + var(--drag-x)), calc(-50% - 4px)) rotate(var(--drag-rot)) scale(1.012);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.10);
-    }
-    .deck-stage:hover .deck-card[data-pos="1"] {
-      transform: translate(-50%, -50%) translate(40px, 6px) rotate(3.8deg) scale(0.95);
-    }
-    .deck-stage:hover .deck-card[data-pos="2"] {
-      transform: translate(-50%, -50%) translate(-38px, 13px) rotate(-4deg) scale(0.91);
-    }
+    .mosaic-btn:hover img,
+    .mosaic-btn:focus-visible img { transform: scale(1.02); }
   }
 
-  @media (max-width: 600px) {
-    .hero-deck { gap: 12px; }
-    .deck-stage {
-      width: calc(var(--deck-w) + 40px);
-      height: calc(var(--deck-h) + 18px);
+  /* 타일 아래쪽에 은은하게 얹히는 작품 제목 · 분류 */
+  .mosaic-cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 30px 13px 11px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    text-align: left;
+    color: #ffffff;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0));
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .mosaic-cap .cap-title { font-weight: 600; }
+  .mosaic-cap .cap-meta { font-size: 10.5px; letter-spacing: 0.05em; opacity: 0.8; }
+
+  @media (hover: hover) {
+    .mosaic-btn:hover .mosaic-cap,
+    .mosaic-btn:focus-visible .mosaic-cap { opacity: 1; transform: none; }
+  }
+
+  /* 손가락으로 보는 화면에서는 캡션을 은은하게 늘 얹어 둡니다. */
+  @media (hover: none) {
+    .mosaic-cap { opacity: 1; transform: none; padding-top: 24px; }
+  }
+
+  /* 모자이크 아래 작은 캡션·팔레트 바 */
+  .mosaic-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    width: 100%;
+    max-width: 1120px;
+    margin: clamp(12px, 2vh, 18px) auto 0;
+  }
+
+  .mosaic-foot .hero-cap { justify-content: flex-start; text-align: left; min-height: 18px; }
+  .mosaic-foot .deck-palette { margin: 0; }
+
+  @media (max-width: 680px) {
+    .hero-mosaic {
+      --gap: 9px;
+      --row: clamp(112px, 32vw, 210px);
+      grid-template-columns: 1fr 1fr;
     }
-    .deck-card[data-pos="1"] {
-      transform: translate(-50%, -50%) translate(16px, 6px) rotate(2.6deg) scale(0.95);
-    }
-    .deck-card[data-pos="2"] {
-      transform: translate(-50%, -50%) translate(-14px, 12px) rotate(-2.8deg) scale(0.91);
-    }
+    .hero-mosaic[data-count="1"] { grid-template-columns: 1fr; }
+    .hero-mosaic[data-count="3"] { grid-template-columns: 1fr 1fr; }
+    .mosaic-foot { gap: 10px 14px; }
+    .mosaic-foot .deck-zoom { margin-left: auto; }
   }
 
   /* 그림 속 4색 팔레트 점 */
@@ -461,48 +470,6 @@
   .deck-swatch[aria-pressed="true"] {
     transform: scale(1.08);
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.16);
-  }
-
-  .deck-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    font-size: 12px;
-    line-height: 1;
-    color: var(--muted);
-  }
-
-  .deck-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    font-size: 20px;
-    line-height: 1;
-    color: var(--muted);
-    transition: color 0.18s ease;
-  }
-
-  .deck-arrow:hover,
-  .deck-arrow:focus-visible { color: var(--ink); }
-
-  .deck-count {
-    min-width: 44px;
-    text-align: center;
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .deck-sep {
-    width: 1px;
-    height: 10px;
-    margin: 0 8px;
-    background: var(--hair);
   }
 
   .deck-zoom {
@@ -1117,17 +1084,13 @@
   <section class="hero" id="hero" aria-label="대표 작품">
     <figure class="hero-fig" id="heroFig" hidden>
       <div class="hero-deck" id="heroDeck" hidden>
-        <div class="deck-stage" id="deckStage" role="group" aria-roledescription="카드 덱" aria-label="대표 작품 카드 덱"></div>
-        <p class="hero-cap deck-cap" id="deckCap">
-          <span class="cap-title" id="deckCaption"></span>
-          <span class="cap-meta" id="deckMeta"></span>
-        </p>
-        <div class="deck-palette" id="deckPalette" role="group" aria-label="작품 대표 색"></div>
-        <div class="deck-bar">
-          <button class="deck-arrow" id="deckPrev" type="button" aria-label="이전 카드">‹</button>
-          <span class="deck-count" id="deckCount" aria-live="polite" aria-atomic="true">1 / 1</span>
-          <button class="deck-arrow" id="deckNext" type="button" aria-label="다음 카드">›</button>
-          <span class="deck-sep" id="deckSep" aria-hidden="true"></span>
+        <div class="hero-mosaic" id="heroMosaic" role="group" aria-label="대표 작품 모자이크"></div>
+        <div class="mosaic-foot">
+          <p class="hero-cap" id="deckCap">
+            <span class="cap-title" id="deckCaption"></span>
+            <span class="cap-meta" id="deckMeta"></span>
+          </p>
+          <div class="deck-palette" id="deckPalette" role="group" aria-label="작품 대표 색"></div>
           <button class="deck-zoom" id="deckZoom" type="button">크게 보기 <span class="ext" aria-hidden="true">↗</span></button>
         </div>
       </div>
@@ -1576,15 +1539,88 @@ function initWarmth() {
   observer.observe($("hero"));
 }
 
-/* ── 히어로 (아트 카드 덱) ──────────────────────────────── */
-let DECK = [];          // 첫 화면 카드 덱 (이미지가 있는 것만)
-let deckIndex = 0;      // 앞에 놓인 카드 번호
-let deckDrag = null;    // 포인터로 카드를 넘기는 중
-let deckDragEndedAt = 0;
+/* ── 히어로 (비대칭 모자이크) ──────────────────────────────
+   대표 작품(hero.deck)을 크기가 다른 타일로 짜맞춥니다. 장수가
+   바뀌면 칸 나누기가 따라 바뀌고, 타일을 누르면 라이트박스에서
+   ‹ › 로 모자이크의 다른 작품을 이어서 볼 수 있습니다. */
+const MOSAIC_NARROW = "(max-width: 680px)";
+let DECK = [];          // 첫 화면 모자이크 작품 (이미지가 있는 것만)
+let deckIndex = 0;      // 지금 팔레트·캡션이 걸린 타일 번호
+let mosaicNarrow = false;
 
-/* 덱 카드 한 장을 라이트박스가 읽는 작품 모양으로 바꿉니다. */
+if (typeof window.matchMedia === "function") {
+  mosaicNarrow = window.matchMedia(MOSAIC_NARROW).matches;
+}
+
+/* 모자이크 타일 한 장을 라이트박스가 읽는 작품 모양으로 바꿉니다. */
 function deckWork(item) {
   return { title: item.caption || "", meta: item.meta || "", src: item.image };
+}
+
+/* 장수에 따라 타일이 차지할 칸을 정합니다. 넓은 화면은 3열,
+   좁은 화면은 2열이며 어느 장수에서도 빈칸이 생기지 않게 나눕니다. */
+function mosaicCells(n, narrow) {
+  const cells = [];
+  const push = (col, row) => cells.push({ col: col, row: row });
+
+  if (narrow) {
+    if (n <= 1) { push("1 / -1", "1 / span 2"); return cells; }
+    if (n === 2) { push("1", "1"); push("2", "1"); return cells; }
+    // 3장: 첫 장은 가로로 넓게, 그 아래 두 장이 나란히
+    if (n === 3) { push("1 / -1", "1 / span 2"); push("1", "3"); push("2", "3"); return cells; }
+    // 4장: 왼쪽 세로로 긴 1칸 + 오른쪽 위아래 2칸 + 아래 가로 1칸
+    push("1", "1 / span 2"); push("2", "1"); push("2", "2"); push("1 / -1", "3");
+    let row = 4, rest = n - 4;
+    while (rest > 0) {
+      if (rest === 1) { push("1 / -1", String(row)); rest = 0; }
+      else { push("1", String(row)); push("2", String(row)); rest -= 2; }
+      row += 1;
+    }
+    return cells;
+  }
+
+  if (n <= 1) { push("1 / -1", "1 / span 2"); return cells; }
+  if (n === 2) { push("1", "1 / span 2"); push("2", "1 / span 2"); return cells; }
+  // 3장: 왼쪽 1칸이 세로로 길게, 오른쪽 위·아래로 2칸
+  if (n === 3) { push("1", "1 / span 2"); push("2 / -1", "1"); push("2 / -1", "2"); return cells; }
+  // 4장: 왼쪽 큰 1칸 + 오른쪽 위 2칸 나란히 + 오른쪽 아래 가로로 넓은 1칸
+  push("1", "1 / span 2"); push("2", "1"); push("3", "1"); push("2 / -1", "2");
+
+  // 5장부터는 그 아래로 균형 잡힌 모자이크 행을 이어 붙입니다.
+  let row = 3, rest = n - 4;
+  while (rest > 0) {
+    if (rest === 1) { push("1 / -1", String(row)); rest = 0; }
+    else if (rest === 2) { push("1 / span 2", String(row)); push("3", String(row)); rest = 0; }
+    else { push("1", String(row)); push("2", String(row)); push("3", String(row)); rest -= 3; }
+    row += 1;
+  }
+  return cells;
+}
+
+/* 칸 나누기를 지금 화면 폭과 장수에 맞춰 다시 겁니다. */
+function applyMosaicLayout() {
+  const mosaic = $("heroMosaic");
+  const tiles = [...mosaic.children];
+  mosaic.dataset.count = String(tiles.length);
+  mosaicCells(tiles.length, mosaicNarrow).forEach((cell, i) => {
+    const tile = tiles[i];
+    if (!tile) return;
+    tile.style.gridColumn = cell.col;
+    tile.style.gridRow = cell.row;
+  });
+}
+
+/* 팔레트·캡션·배경 온기를 한 타일에 맞춥니다. */
+function setActiveTile(i) {
+  if (!DECK.length) return;
+  deckIndex = Math.max(0, Math.min(DECK.length - 1, i));
+  const item = DECK[deckIndex] || {};
+  $("deckCaption").textContent = item.caption || "";
+  $("deckMeta").textContent = item.meta ? "· " + item.meta : "";
+  [...$("heroMosaic").children].forEach((tile, idx) => {
+    tile.classList.toggle("is-active", idx === deckIndex);
+  });
+  paintDeckPalette();
 }
 
 function renderHero(site) {
@@ -1630,19 +1666,35 @@ function renderHero(site) {
   $("heroBtn").hidden = true;
   $("heroCap").hidden = true;
 
-  const stage = $("deckStage");
-  stage.textContent = "";
+  const mosaic = $("heroMosaic");
+  mosaic.textContent = "";
   DECK.forEach((item, i) => {
-    const card = el("figure", "deck-card");
+    const tile = el("figure", "mosaic-tile");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mosaic-btn";
+    btn.setAttribute("aria-label",
+      (item.caption || "대표 작품") + " 크게 보기 (" + (i + 1) + " / " + DECK.length + ")");
+
     const img = document.createElement("img");
     img.src = item.image;
     img.alt = item.caption ? item.caption + " 일러스트" : "대표 작품";
     img.decoding = "async";
-    img.loading = "eager";
+    img.loading = i < 3 ? "eager" : "lazy";
     img.draggable = false;
     if (i === 0) img.fetchPriority = "high";
-    card.appendChild(img);
-    stage.appendChild(card);
+    btn.appendChild(img);
+
+    const cap = el("span", "mosaic-cap");
+    if (item.caption) cap.appendChild(el("span", "cap-title", item.caption));
+    if (item.meta) cap.appendChild(el("span", "cap-meta", item.meta));
+    btn.appendChild(cap);
+
+    // 타일을 누르면 이 모자이크 전체를 라이트박스에서 넘겨 봅니다.
+    btn.addEventListener("click", () => openLightbox(i, DECK.map(deckWork)));
+    // 마우스를 올리거나 포커스를 주면 그 작품의 색으로 팔레트가 바뀝니다.
+    btn.addEventListener("mouseenter", () => setActiveTile(i));
+    btn.addEventListener("focus", () => setActiveTile(i));
 
     // 그림이 준비되면 그 그림에서 팔레트를 뽑습니다. (로드 전에는 기본 팔레트)
     const capture = () => {
@@ -1653,110 +1705,19 @@ function renderHero(site) {
     };
     img.addEventListener("load", capture);
     if (img.complete && img.naturalWidth) capture();
+
+    tile.appendChild(btn);
+    mosaic.appendChild(tile);
   });
 
   deckIndex = 0;
-  paintDeck();
+  applyMosaicLayout();
+  setActiveTile(0);
 
   $("heroDeck").hidden = false;
   $("hero").hidden = false;
   $("heroFig").hidden = false;
 }
-
-/* 현재 앞 카드를 기준으로 카드마다 겹쳐진 순서(data-pos)를 다시 매깁니다. */
-function paintDeck() {
-  const cards = [...$("deckStage").children];
-  const n = DECK.length;
-  cards.forEach((card, i) => {
-    const pos = ((i - deckIndex) % n + n) % n;
-    // 앞 카드(0)와 뒤에 겹쳐 보이는 두 장(1, 2)만 보이고, 나머지는 깊숙이 숨깁니다.
-    card.dataset.pos = String(pos > 2 ? 3 : pos);
-    card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
-  });
-
-  const item = DECK[deckIndex] || {};
-  $("deckCaption").textContent = item.caption || "";
-  $("deckMeta").textContent = item.meta ? "· " + item.meta : "";
-  $("deckCount").textContent = (deckIndex + 1) + " / " + n;
-  $("deckStage").setAttribute("aria-label",
-    (item.caption || "대표 작품") + " 카드 덱 (" + (deckIndex + 1) + " / " + n + ")");
-
-  // 카드를 넘기면 그 카드의 4색 팔레트와 배경 온기로 바뀝니다. (기본: 첫 번째 색)
-  palettePick = 0;
-  paintDeckPalette();
-
-  // 카드가 한 장뿐이면 넘기기 컨트롤은 숨깁니다.
-  const multi = n > 1;
-  $("deckPrev").hidden = !multi;
-  $("deckNext").hidden = !multi;
-  $("deckCount").hidden = !multi;
-  $("deckSep").hidden = !multi;
-}
-
-function stepDeck(delta) {
-  const n = DECK.length;
-  if (n < 2) return;
-  deckIndex = ((deckIndex + delta) % n + n) % n;
-  paintDeck();
-}
-
-/* 홈 화면에서 덱이 지금 화면에 보일 때만 키보드 좌우 화살표로 넘깁니다. */
-function deckInView() {
-  if (DECK.length < 2) return false;
-  if ($("hero").hidden) return false;
-  if (document.body.dataset.view !== "home") return false;
-  const rect = $("deckStage").getBoundingClientRect();
-  return rect.bottom > 0 && rect.top < window.innerHeight;
-}
-
-/* 포인터(마우스·터치)로 카드를 끌어 넘기기 */
-function deckPointerDown(e) {
-  if (DECK.length < 2 || deckDrag) return;
-  if (e.pointerType === "mouse" && e.button !== 0) return;
-  deckDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
-}
-
-function deckPointerMove(e) {
-  if (!deckDrag || e.pointerId !== deckDrag.id) return;
-  const dx = e.clientX - deckDrag.x;
-  const dy = e.clientY - deckDrag.y;
-  if (!deckDrag.active) {
-    // 아직 움직임이 작거나 세로 우세면 가로 넘기기인지 정하지 않고 기다립니다.
-    // (터치에서 세로로 스크롤하기 시작하면 브라우저가 pointercancel을 보내 취소됩니다.)
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-    if (Math.abs(dx) <= Math.abs(dy)) return;
-    deckDrag.active = true;
-    deckDrag.start = dx;   // 가로 드래그로 인정된 지점 (카드가 튀지 않게 여기서부터 따라옵니다)
-    const stage = $("deckStage");
-    stage.classList.add("is-dragging");
-    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-  }
-  deckDrag.dx = dx;
-  const stage = $("deckStage");
-  const limit = stage.clientWidth * 0.55;
-  const move = Math.max(-limit, Math.min(limit, dx - deckDrag.start));
-  stage.style.setProperty("--drag-x", move + "px");
-  stage.style.setProperty("--drag-rot", (move * 0.045).toFixed(2) + "deg");
-}
-
-function deckPointerEnd(e, cancelled) {
-  if (!deckDrag || (e && e.pointerId !== deckDrag.id)) return;
-  const drag = deckDrag;
-  deckDrag = null;
-  if (!drag.active) return;
-
-  const stage = $("deckStage");
-  stage.classList.remove("is-dragging");
-  stage.style.setProperty("--drag-x", "0px");
-  stage.style.setProperty("--drag-rot", "0deg");
-  deckDragEndedAt = performance.now();
-  if (cancelled) return;
-
-  // 충분히 넘기면 다음/이전 카드로, 살짝만 움직였으면 제자리로 돌아옵니다.
-  const threshold = Math.min(72, stage.clientWidth * 0.18);
-  if (Math.abs(drag.dx) >= threshold) stepDeck(drag.dx < 0 ? 1 : -1);
-}
-
 /* ── 작품 갤러리 ────────────────────────────────────────── */
 function renderWorks() {
   const works = Array.isArray(SITE.works) ? SITE.works : [];
@@ -2337,29 +2298,21 @@ function bindStaticUI() {
   $("lbPrev").addEventListener("click", () => stepLightbox(-1));
   $("lbNext").addEventListener("click", () => stepLightbox(1));
 
-  // 첫 화면 카드 덱: 앞 카드 클릭·터치 스와이프·좌우 버튼·키보드 화살표로 순환합니다.
-  $("deckPrev").addEventListener("click", () => stepDeck(-1));
-  $("deckNext").addEventListener("click", () => stepDeck(1));
+  // 첫 화면 모자이크: 타일을 누르면 라이트박스에서 이어 보고,
+  // 마우스를 올린 타일의 색으로 팔레트와 배경 온기가 바뀝니다.
   $("deckZoom").addEventListener("click", () => {
     if (!DECK.length) return;
     openLightbox(deckIndex, DECK.map(deckWork));
   });
+  $("heroMosaic").addEventListener("mouseleave", () => setActiveTile(0));
 
-  const deckStage = $("deckStage");
-  deckStage.addEventListener("click", () => {
-    if (DECK.length < 2) return;
-    // 방금 넘긴 드래그 뒤에 따라오는 click은 두 번 넘기지 않습니다.
-    if (performance.now() - deckDragEndedAt < 250) return;
-    stepDeck(1);
-  });
-  deckStage.addEventListener("pointerdown", deckPointerDown);
-  deckStage.addEventListener("pointermove", deckPointerMove);
-  deckStage.addEventListener("pointerup", (e) => deckPointerEnd(e, false));
-  deckStage.addEventListener("pointercancel", (e) => deckPointerEnd(e, true));
-  deckStage.addEventListener("pointerleave", () => {
-    if (deckDrag && !deckDrag.active) deckDrag = null;
-  });
-  deckStage.addEventListener("dragstart", (e) => e.preventDefault());
+  // 창 폭이 좁은 화면(2열)과 넓은 화면(3열)을 오가면 칸 나누기를 다시 겁니다.
+  if (typeof window.matchMedia === "function") {
+    const mq = window.matchMedia(MOSAIC_NARROW);
+    const onBreak = (ev) => { mosaicNarrow = ev.matches; applyMosaicLayout(); };
+    if (mq.addEventListener) mq.addEventListener("change", onBreak);
+    else if (mq.addListener) mq.addListener(onBreak);
+  }
 
   $("menuBtn").addEventListener("click", () => {
     if (menuOpen) closeMenu(true);
@@ -2410,12 +2363,6 @@ function bindStaticUI() {
       }
       return;
     }
-    // 홈 화면 카드 덱: 덱이 화면에 보이면 좌우 화살표로 카드를 넘깁니다.
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    if (!deckInView()) return;
-    e.preventDefault();
-    stepDeck(e.key === "ArrowRight" ? 1 : -1);
   });
 }
 
