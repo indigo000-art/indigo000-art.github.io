@@ -44,7 +44,176 @@
   ],
   "books": [
     {
-      "live": false
+      "name": "굿모닝, 굿모닝?",
+      "pub": "미래아이",
+      "year": "2026.11",
+      "role": "그림",
+      "cover": "assets/book-01-good-morning.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407242174",
+      "badge": "개정판"
+    },
+    {
+      "name": "책방거리 수사대 3: 눈먼 소년의 행방",
+      "pub": "사계절",
+      "year": "2026.11",
+      "role": "그림",
+      "cover": "assets/book-02-chaekbang-3.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=406438431"
+    },
+    {
+      "name": "책방거리 수사대 4: 운명을 바꾼 낙서",
+      "pub": "사계절",
+      "year": "2026.11",
+      "role": "그림",
+      "cover": "assets/book-03-chaekbang-4.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=406438535"
+    },
+    {
+      "name": "불량 로봇 릭스비 1: 초등학교 급식실로 출근합니다",
+      "pub": "스푼북",
+      "year": "2026.10",
+      "role": "그림",
+      "cover": "assets/book-04-rixby-1.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=404510238"
+    },
+    {
+      "name": "좋은 걱정, 나쁜 걱정!",
+      "pub": "팜파스",
+      "year": "2026.10",
+      "role": "그림",
+      "cover": "assets/book-05-good-worry-bad-worry.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=404981386"
+    },
+    {
+      "name": "미지와 무지",
+      "pub": "다산어린이",
+      "year": "2026.04",
+      "role": "그림",
+      "cover": "assets/book-06-miji-muji.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=391279997"
+    },
+    {
+      "name": "아빠에게 돌 던지는 아이",
+      "pub": "보랏빛소어린이",
+      "year": "2026.04",
+      "role": "그림",
+      "cover": "assets/book-07-appa-rock.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=391445995"
+    },
+    {
+      "name": "환상 영화관",
+      "pub": "북다(교보문고)",
+      "year": "2026.04",
+      "role": "표지",
+      "cover": "assets/book-08-fantasy-cinema.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=390660497",
+      "badge": "표지"
+    },
+    {
+      "name": "오늘은 내가 너에게 갈게",
+      "pub": "마이디어북스",
+      "year": "2026.03",
+      "role": "표지",
+      "cover": "assets/book-09-today-i-go-to-you.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=388565671",
+      "badge": "표지"
+    },
+    {
+      "name": "미래에서 온 한세로",
+      "pub": "보랏빛소어린이",
+      "year": "2026.03",
+      "role": "그림",
+      "cover": "assets/book-10-hansero-future.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=388508307"
+    },
+    {
+      "name": "도깨비 숲의 비밀",
+      "pub": "가문비어린이",
+      "year": "2025.12",
+      "role": "그림",
+      "cover": "assets/book-11-goblin-forest.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=380123966"
+    },
+    {
+      "name": "정약용 좀 아는 특별반 아이들",
+      "pub": "나무를심는사람들",
+      "year": "2025.10",
+      "role": "그림",
+      "cover": "assets/book-12-jeong-yakyong.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=374615184"
+    },
+    {
+      "name": "괴물 곤충연구소",
+      "pub": "가문비어린이",
+      "year": "2025.06",
+      "role": "그림",
+      "cover": "assets/book-13-monster-insect-lab.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=366281969"
+    },
+    {
+      "name": "책방거리 수사대 2: 적자 독살의 비밀",
+      "pub": "사계절",
+      "year": "2025.05",
+      "role": "그림",
+      "cover": "assets/book-14-chaekbang-2.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=364302338"
+    },
+    {
+      "name": "광대 특공대",
+      "pub": "보랏빛소어린이",
+      "year": "2025.03",
+      "role": "그림",
+      "cover": "assets/book-15-gwangdae-squad.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=360930257"
+    },
+    {
+      "name": "시간 유전자",
+      "pub": "라임",
+      "year": "2024.10",
+      "role": "그림",
+      "cover": "assets/book-16-time-gene.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=347135203"
+    },
+    {
+      "name": "벽란도의 마로, 변경에 가다",
+      "pub": "오늘책",
+      "year": "2024.10",
+      "role": "그림",
+      "cover": "assets/book-17-byeokrando-maro.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=350850696"
+    },
+    {
+      "name": "백화점에서 만난 세계사",
+      "pub": "책읽는곰",
+      "year": "2024.08",
+      "role": "그림",
+      "cover": "assets/book-18-department-store-world-history.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=344510232"
+    },
+    {
+      "name": "우리나라 최초의 민간 신문 여기자 최은희",
+      "pub": "청어람주니어",
+      "year": "2024.06",
+      "role": "그림",
+      "cover": "assets/book-19-first-female-reporter.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=341534877"
+    },
+    {
+      "name": "책방거리 수사대 1: 한양풍문기의 진실",
+      "pub": "사계절",
+      "year": "2023.11",
+      "role": "그림",
+      "cover": "assets/book-20-chaekbang-1.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=328928547"
+    },
+    {
+      "name": "너와 함께라면 어디든 좋아",
+      "pub": "부크럼",
+      "year": "2023.06",
+      "role": "글·그림",
+      "cover": "assets/book-21-anywhere-with-you.jpg",
+      "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=318784892",
+      "badge": "단독 그림 에세이"
     }
   ],
   "contact": {

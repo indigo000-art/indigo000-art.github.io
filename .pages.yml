@@ -96,9 +96,10 @@ content:
               unique: true
 
       - name: books
-        label: 도서·클라이언트 목록 (Books & Clients)
+        label: 도서 목록 (Books)
         type: object
         list: true
+        description: 여기에 추가한 책이 Books 표지 갤러리와 Info의 도서 목록에 함께 나와요.
         fields:
           - name: name
             label: 책 제목
@@ -106,10 +107,26 @@ content:
           - name: pub
             label: 출판사·작업 정보
             type: string
+          - name: year
+            label: 출간 연·월
+            type: string
+            description: 예) 2026.11
+          - name: role
+            label: 참여 내용
+            type: string
+            description: 예) 그림, 표지, 글·그림
+          - name: cover
+            label: 표지 이미지
+            type: image
+            description: Books 화면에 크게 보여 줄 책 표지예요. 비워 두면 Info 목록에만 나와요.
+          - name: link
+            label: 서점 링크 (알라딘)
+            type: string
+            description: 책을 클릭했을 때 '알라딘에서 보기' 링크로 연결돼요.
           - name: badge
             label: 오른쪽 배지 문구
             type: string
-            description: 예) 표지·삽화, 진행 중
+            description: 예) 개정판, 표지, 단독 그림 에세이
           - name: live
             label: 진행 중인 작업인가요?
             type: boolean
