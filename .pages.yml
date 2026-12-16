@@ -45,7 +45,10 @@ content:
       - name: stats
         label: 첫 화면 숫자 요약
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{num} · {label}'
         fields:
           - name: num
             label: 숫자·단어
@@ -57,7 +60,10 @@ content:
       - name: works
         label: 작품 목록 (Selected Works)
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
         fields:
           - name: title
             label: 작품 제목
@@ -98,7 +104,10 @@ content:
       - name: books
         label: 도서 목록 (Books)
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{name}'
         description: 여기에 추가한 책이 Books 표지 갤러리와 Info의 도서 목록에 함께 나와요.
         fields:
           - name: name
