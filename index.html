@@ -198,6 +198,13 @@
 
   #works, #info, #books, #booksBlock { scroll-margin-top: calc(var(--bar-h) + 8px); }
 
+  /* ── 화면 전환 (Home ↔ Works) ──────────────────────────────
+     홈에서는 작품 화면을 숨기고, 작품 화면(#works)에서는
+     히어로와 하단 소개를 숨겨 작품만 펼칩니다. */
+  body[data-view="home"] .works { display: none; }
+  body[data-view="works"] .hero,
+  body[data-view="works"] .info { display: none; }
+
   .label {
     font-size: 12px;
     font-weight: 700;
@@ -252,8 +259,10 @@
 
   .hero-cap .cap-title { color: var(--muted); }
 
-  /* ── Works ──────────────────────────────────────────────── */
-  .works { padding: clamp(20px, 3vw, 40px) 0 clamp(48px, 8vw, 112px); }
+  /* ── Works (전용 화면) ──────────────────────────────────── */
+  .works { padding: clamp(20px, 3vw, 40px) 0 clamp(56px, 9vw, 128px); }
+
+  body[data-view="works"] .works { padding-top: clamp(22px, 5vh, 56px); }
 
   .works-head {
     display: flex;
@@ -261,7 +270,22 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 14px 24px;
-    padding-bottom: clamp(26px, 4vw, 48px);
+    padding-bottom: clamp(28px, 4vw, 52px);
+  }
+
+  .works-title {
+    font-size: clamp(15px, 1.4vw, 17px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .works-empty {
+    padding: clamp(28px, 7vh, 96px) 0 clamp(64px, 18vh, 200px);
+    font-size: 14px;
+    line-height: 1.7;
+    letter-spacing: -0.01em;
+    color: var(--muted);
   }
 
   .filters {
@@ -596,7 +620,7 @@
   }
 </style>
 </head>
-<body>
+<body data-view="home">
 
 <header class="bar">
   <div class="bar-inner">
@@ -612,7 +636,7 @@
   <nav class="menu-inner" aria-label="주요 메뉴">
     <ul class="menu-list">
       <li><a class="menu-link" href="#top">Home</a></li>
-      <li id="navWorks" hidden><a class="menu-link" href="#works">Works</a></li>
+      <li id="navWorks"><a class="menu-link" href="#works">Works</a></li>
       <li id="navBooks" hidden><a class="menu-link" href="#booksBlock">Books</a></li>
       <li><a class="menu-link" href="#info">Info</a></li>
       <li><a class="menu-link" id="navInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
@@ -635,13 +659,14 @@
     </figure>
   </section>
 
-  <section class="works" id="works" hidden>
+  <section class="works" id="works" aria-label="작품">
     <div class="inner">
       <div class="works-head">
-        <h2 class="label">Works</h2>
+        <h1 class="works-title">Works</h1>
         <div class="filters" id="filters" role="group" aria-label="작품 분류"></div>
       </div>
       <div class="gallery" id="gallery"></div>
+      <p class="works-empty" id="worksEmpty" hidden>등록된 작품이 아직 없습니다.</p>
     </div>
   </section>
 
@@ -774,19 +799,25 @@ function renderWorks() {
   const works = Array.isArray(SITE.works) ? SITE.works : [];
   WORKS = works.filter((w) => safeImage(w.src));
 
+  const filters = $("filters");
+  const empty = $("worksEmpty");
+  filters.textContent = "";
+  filters.hidden = false;
+
+  // 아직 등록된 작품이 없으면 깨진 갤러리 대신 단정한 안내만 남깁니다.
   if (!WORKS.length) {
-    $("works").hidden = true;
-    $("navWorks").hidden = true;
+    $("gallery").textContent = "";
+    filters.hidden = true;
+    empty.hidden = false;
     return;
   }
+
+  empty.hidden = true;
 
   // 데이터에 실제로 있는 분류만 필터로 보여 줍니다.
   const present = new Set(WORKS.map((w) => w.cat).filter(Boolean));
   const cats = CAT_ORDER.filter((c) => present.has(c))
     .concat([...present].filter((c) => !CAT_ORDER.includes(c)));
-
-  const filters = $("filters");
-  filters.textContent = "";
 
   if (cats.length > 1) {
     const build = (value, label) => {
@@ -809,8 +840,6 @@ function renderWorks() {
     filters.hidden = true;
   }
 
-  $("works").hidden = false;
-  $("navWorks").hidden = false;
   paintGallery();
 }
 
@@ -1017,6 +1046,48 @@ function stepLightbox(delta) {
   openLightbox(next);
 }
 
+/* ── 화면 전환 (Home ↔ Works) ──────────────────────────── */
+function viewFromHash(hash) {
+  return hash === "#works" ? "works" : "home";
+}
+
+/* 화면을 바꿀 때는 부드러운 이동 없이 바로 맨 위로 올립니다. */
+function jumpTop() {
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  root.style.scrollBehavior = prev;
+}
+
+/* 주소의 #표시에 맞춰 화면을 정합니다. 뒤로/앞으로가기도 이 함수로 돌아옵니다. */
+function applyRoute() {
+  const hash = location.hash || "";
+  document.body.dataset.view = viewFromHash(hash);
+
+  if (!hash || hash === "#top" || hash === "#works") {
+    jumpTop();
+    return;
+  }
+
+  let target = null;
+  try { target = document.getElementById(hash.slice(1)); } catch (err) { target = null; }
+  if (target) target.scrollIntoView({ block: "start" });
+  else jumpTop();
+}
+
+/* 메뉴에서 고른 곳으로 넘어가며 주소를 남깁니다. */
+function navigateTo(hash) {
+  const next = hash && hash !== "#" ? hash : "#top";
+  if (location.hash === next) {
+    applyRoute();
+    return;
+  }
+  // 화면을 먼저 바꿔 두면 브라우저가 엉뚱한 위치로 스크롤하지 않습니다.
+  document.body.dataset.view = viewFromHash(next);
+  location.hash = next;
+}
+
 /* ── 메뉴 ──────────────────────────────────────────────── */
 function menuFocusables() {
   const links = [...$("menu").querySelectorAll(".menu-link")].filter((a) => !a.closest("[hidden]"));
@@ -1047,20 +1118,6 @@ function closeMenu(restoreFocus) {
   }
 }
 
-/* 메뉴에서 고른 곳으로 이동하고 메뉴를 닫습니다. */
-function goTo(hash) {
-  closeMenu();
-  requestAnimationFrame(() => {
-    if (!hash || hash === "#" || hash === "#top") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    let target = null;
-    try { target = document.querySelector(hash); } catch (err) { target = null; }
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-}
-
 function trapMenuFocus(e) {
   const items = menuFocusables();
   const i = items.indexOf(document.activeElement);
@@ -1083,21 +1140,25 @@ function bindStaticUI() {
     else openMenu();
   });
 
-  // 항목을 누르면 이동하며 닫히고, 빈 곳을 누르면 닫힙니다.
+  // 항목을 누르면 그 화면으로 넘어가며 닫히고, 빈 곳을 누르면 닫힙니다.
   $("menu").addEventListener("click", (e) => {
     const link = e.target.closest("a");
     if (!link) { closeMenu(true); return; }
     const href = link.getAttribute("href") || "";
     if (!href.startsWith("#")) { closeMenu(); return; }
     e.preventDefault();
-    goTo(href);
+    closeMenu(true);
+    navigateTo(href);
   });
 
   document.querySelector(".brand").addEventListener("click", (e) => {
-    if (!menuOpen) return;
     e.preventDefault();
-    goTo("#top");
+    if (menuOpen) closeMenu(true);
+    navigateTo("#top");
   });
+
+  // 뒤로가기·앞으로가기·주소 직접 입력 모두 같은 규칙으로 화면을 맞춥니다.
+  window.addEventListener("hashchange", applyRoute);
 
   document.addEventListener("keydown", (e) => {
     if (menuOpen) {
@@ -1121,9 +1182,12 @@ async function init() {
     SITE = await res.json();
   } catch (err) {
     console.error(err);
-    $("gallery").textContent = "";
-    $("gallery").appendChild(el("p", "note", "작품 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요."));
-    $("works").hidden = false;
+    const gallery = $("gallery");
+    gallery.textContent = "";
+    gallery.appendChild(el("p", "note", "작품 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요."));
+    $("filters").hidden = true;
+    $("worksEmpty").hidden = true;
+    applyRoute();
     return;
   }
 
@@ -1132,15 +1196,8 @@ async function init() {
   renderInfo(SITE);
   renderBooks(SITE);
 
-  // 주소에 #works 같은 이동 표시가 있으면 내용이 그려진 뒤 그 위치로 이동합니다.
-  if (location.hash) {
-    try {
-      const target = document.querySelector(location.hash);
-      if (target) target.scrollIntoView();
-    } catch (err) {
-      /* 잘못된 주소는 무시합니다. */
-    }
-  }
+  // 처음 주소에 #works 같은 표시가 있으면 그 화면으로 맞춥니다.
+  applyRoute();
 }
 
 init();
