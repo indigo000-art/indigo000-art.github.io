@@ -87,6 +87,13 @@ content:
           - name: src
             label: 작품 이미지
             type: image
+          - name: details
+            label: 디테일 샷 (여러 장 추가 가능)
+            type: image
+            description: 작품을 클릭했을 때 대표 이미지와 함께 볼 수 있는 추가 컷이에요.
+            options:
+              multiple: { max: 12 }
+              unique: true
 
       - name: books
         label: 도서·클라이언트 목록 (Books & Clients)

@@ -582,6 +582,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: clamp(2px, 1vw, 14px);
     width: 100%;
   }
 
@@ -591,6 +592,55 @@
     max-width: 100%;
     max-height: 70vh;
   }
+
+  /* 컷 전환 (디테일 샷이 2장 이상일 때만 보여 줍니다) */
+  .lb-shot {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 48px;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--faint);
+    transition: color 0.18s ease;
+  }
+
+  .lb-shot:hover,
+  .lb-shot:focus-visible { color: var(--ink); }
+
+  .lightbox.has-shots .lb-stage img { max-height: 62vh; }
+
+  /* 디테일 샷 썸네일 스트립 */
+  .lb-thumbs {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 10px;
+    width: 100%;
+    max-width: min(100%, 780px);
+    padding: 2px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .lb-thumbs::-webkit-scrollbar { display: none; }
+
+  .lb-thumb {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
+    opacity: 0.4;
+    outline: 1px solid transparent;
+    outline-offset: 3px;
+    transition: opacity 0.18s ease, outline-color 0.18s ease;
+  }
+
+  .lb-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .lb-thumb:hover { opacity: 0.72; }
+
+  .lb-thumb[aria-current="true"] { opacity: 1; outline-color: var(--hair); }
 
   .lb-info {
     display: flex;
@@ -613,6 +663,24 @@
   }
 
   .lb-counter { font-size: 11.5px; font-weight: 500; color: var(--faint); }
+
+  /* 작품 간 이동 (작품이 2개 이상일 때만) */
+  .lb-pager {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .lb-pager-btn {
+    font-size: 14px;
+    line-height: 1;
+    color: var(--faint);
+    padding: 0 3px;
+    transition: color 0.18s ease;
+  }
+
+  .lb-pager-btn:hover,
+  .lb-pager-btn:focus-visible { color: var(--ink); }
 
   .lb-meta { font-size: 12.5px; color: var(--muted); }
 
@@ -734,11 +802,20 @@
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="작품 크게 보기" aria-hidden="true">
   <button class="lb-close" id="lbClose" type="button">Close</button>
-  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-stage">
+    <button class="lb-shot" id="lbShotPrev" type="button" aria-label="이전 컷" hidden>‹</button>
+    <img id="lbImg" alt="">
+    <button class="lb-shot" id="lbShotNext" type="button" aria-label="다음 컷" hidden>›</button>
+  </div>
+  <div class="lb-thumbs" id="lbThumbs" role="group" aria-label="디테일 샷 고르기" hidden></div>
   <div class="lb-info">
     <div class="lb-top">
       <span id="lbTitle"></span>
-      <span class="lb-counter" id="lbCounter"></span>
+      <span class="lb-pager" id="lbPager" hidden>
+        <button class="lb-pager-btn" id="lbPrev" type="button" aria-label="이전 작품">‹</button>
+        <span class="lb-counter" id="lbCounter"></span>
+        <button class="lb-pager-btn" id="lbNext" type="button" aria-label="다음 작품">›</button>
+      </span>
     </div>
     <div class="lb-meta" id="lbMeta"></div>
     <p class="lb-desc" id="lbDesc"></p>
@@ -761,6 +838,9 @@ let PERSONAL = [];     // 개인작 화면에 올릴 작품 (cat === "personal")
 let currentFilter = "all";
 let lbIndex = -1;
 let lbList = [];       // 라이트박스에서 넘겨 보는 작품 목록
+let lbShots = [];      // 지금 보고 있는 작품의 컷 목록 (대표 이미지 + 디테일 샷)
+let lbShotIndex = 0;   // 그중 지금 보고 있는 컷
+let lbAltBase = "";
 let menuOpen = false;
 
 function el(tag, className, text) {
@@ -776,6 +856,21 @@ function safeImage(value) {
   if (!raw) return "";
   if (/^assets\//i.test(raw) || /^\.?\//.test(raw) || /^https?:\/\//i.test(raw)) return raw;
   return "";
+}
+
+/* 작품 하나가 보여 줄 컷 목록: 대표 이미지 + 디테일 샷.
+   안전한 이미지 주소만 담고, 같은 그림이 두 번 들어가면 한 번만 보여 줍니다. */
+function workShots(work) {
+  const extra = Array.isArray(work && work.details) ? work.details : [];
+  const seen = new Set();
+  const shots = [];
+  [work && work.src].concat(extra).forEach((value) => {
+    const src = safeImage(value);
+    if (!src || seen.has(src)) return;
+    seen.add(src);
+    shots.push(src);
+  });
+  return shots;
 }
 
 function instaHandle(value) {
@@ -1056,32 +1151,91 @@ function openLightbox(index, list) {
   lbIndex = index;
   lbList = Array.isArray(list) ? list : SHOWN;
 
+  let title = "";
+  let meta = "";
+  let desc = "";
+  let canPage = false;
+
   if (index < 0) {
     // 대표 작품
     const hero = SITE.hero || {};
-    const src = safeImage(hero.image);
-    $("lbImg").src = src;
-    $("lbImg").alt = hero.caption || "대표 작품";
-    $("lbTitle").textContent = hero.caption || "";
-    $("lbMeta").textContent = hero.captionMeta || "";
-    $("lbDesc").textContent = "";
-    $("lbCounter").textContent = "";
+    lbShots = [safeImage(hero.image)].filter(Boolean);
+    lbAltBase = hero.caption || "대표 작품";
+    title = hero.caption || "";
+    meta = hero.captionMeta || "";
   } else {
     const work = lbList[index];
     if (!work) return;
-    $("lbImg").src = safeImage(work.src);
-    $("lbImg").alt = work.title || "";
-    $("lbTitle").textContent = work.title || "";
-    const meta = [work.meta, catLabel(work)].filter(Boolean).join(" · ");
-    $("lbMeta").textContent = meta;
-    $("lbDesc").textContent = work.desc || "";
-    $("lbCounter").textContent = lbList.length > 1 ? (index + 1) + " / " + lbList.length : "";
+    lbShots = workShots(work);
+    lbAltBase = work.title || "작품";
+    title = work.title || "";
+    meta = [work.meta, catLabel(work)].filter(Boolean).join(" · ");
+    desc = work.desc || "";
+    canPage = lbList.length > 1;
   }
+
+  $("lbTitle").textContent = title;
+  $("lbMeta").textContent = meta;
+  $("lbDesc").textContent = desc;
+  $("lbPager").hidden = !canPage;
+  $("lbCounter").textContent = canPage ? (index + 1) + " / " + lbList.length : "";
+
+  renderShots(title);
+  paintShot(0);
 
   $("lightbox").classList.add("open");
   $("lightbox").setAttribute("aria-hidden", "false");
   document.body.classList.add("lock");
   $("lbClose").focus({ preventScroll: true });
+}
+
+/* 디테일 샷이 2장 이상인 작품에서만 컷 화살표와 썸네일 스트립을 보여 줍니다. */
+function renderShots(title) {
+  const strip = $("lbThumbs");
+  const many = lbShots.length > 1;
+
+  strip.textContent = "";
+  strip.hidden = !many;
+  $("lbShotPrev").hidden = !many;
+  $("lbShotNext").hidden = !many;
+  $("lightbox").classList.toggle("has-shots", many);
+
+  if (!many) return;
+
+  lbShots.forEach((src, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lb-thumb";
+    btn.setAttribute("aria-label", (title || "작품") + " " + (i === 0 ? "대표 이미지" : "디테일 " + i) + " 보기");
+
+    const thumb = document.createElement("img");
+    thumb.src = src;
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    thumb.decoding = "async";
+    btn.appendChild(thumb);
+    btn.addEventListener("click", () => paintShot(i));
+    strip.appendChild(btn);
+  });
+}
+
+function paintShot(index) {
+  if (!lbShots.length) return;
+  lbShotIndex = (index + lbShots.length) % lbShots.length;
+
+  const img = $("lbImg");
+  img.src = lbShots[lbShotIndex];
+  img.alt = lbAltBase + (lbShotIndex > 0 ? " 디테일 컷 " + lbShotIndex : "");
+
+  [...$("lbThumbs").children].forEach((btn, i) => {
+    if (i === lbShotIndex) btn.setAttribute("aria-current", "true");
+    else btn.removeAttribute("aria-current");
+  });
+}
+
+function stepShot(delta) {
+  if (lbShots.length < 2) return;
+  paintShot(lbShotIndex + delta);
 }
 
 function closeLightbox() {
@@ -1188,6 +1342,12 @@ function bindStaticUI() {
     if (e.target === $("lightbox") || e.target.classList.contains("lb-stage")) closeLightbox();
   });
 
+  // 컷 넘기기(디테일 샷)와 작품 넘기기는 서로 다른 자리에 둡니다.
+  $("lbShotPrev").addEventListener("click", () => stepShot(-1));
+  $("lbShotNext").addEventListener("click", () => stepShot(1));
+  $("lbPrev").addEventListener("click", () => stepLightbox(-1));
+  $("lbNext").addEventListener("click", () => stepLightbox(1));
+
   $("menuBtn").addEventListener("click", () => {
     if (menuOpen) closeMenu(true);
     else openMenu();
@@ -1222,8 +1382,15 @@ function bindStaticUI() {
     }
     if (!$("lightbox").classList.contains("open")) return;
     if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowRight") stepLightbox(1);
-    if (e.key === "ArrowLeft") stepLightbox(-1);
+    // 컷이 여러 장이면 좌우 키가 컷을, 한 장이면 작품을 넘깁니다.
+    if (e.key === "ArrowRight") {
+      if (lbShots.length > 1) stepShot(1);
+      else stepLightbox(1);
+    }
+    if (e.key === "ArrowLeft") {
+      if (lbShots.length > 1) stepShot(-1);
+      else stepLightbox(-1);
+    }
   });
 }
 
