@@ -600,12 +600,33 @@
     height: 48px;
     font-size: 24px;
     line-height: 1;
-    color: var(--faint);
+    color: var(--muted);
     transition: color 0.18s ease;
   }
 
   .lb-shot:hover,
   .lb-shot:focus-visible { color: var(--ink); }
+
+  /* 휴대폰에서는 그림이 좁아지지 않도록 화살표를 그림 위에 얹습니다. */
+  @media (max-width: 640px) {
+    .lb-stage { position: relative; gap: 0; }
+
+    .lb-shot {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 60px;
+      font-size: 22px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.74);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .lb-shot-prev { left: 0; }
+    .lb-shot-next { right: 0; }
+  }
 
   .lightbox.has-shots .lb-stage img { max-height: 62vh; }
 
@@ -640,7 +661,7 @@
 
   .lb-thumb:hover { opacity: 0.72; }
 
-  .lb-thumb[aria-current="true"] { opacity: 1; outline-color: var(--hair); }
+  .lb-thumb[aria-current="true"] { opacity: 1; outline-color: rgba(17, 17, 17, 0.45); }
 
   .lb-info {
     display: flex;
@@ -803,9 +824,9 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="작품 크게 보기" aria-hidden="true">
   <button class="lb-close" id="lbClose" type="button">Close</button>
   <div class="lb-stage">
-    <button class="lb-shot" id="lbShotPrev" type="button" aria-label="이전 컷" hidden>‹</button>
+    <button class="lb-shot lb-shot-prev" id="lbShotPrev" type="button" aria-label="이전 컷" hidden>‹</button>
     <img id="lbImg" alt="">
-    <button class="lb-shot" id="lbShotNext" type="button" aria-label="다음 컷" hidden>›</button>
+    <button class="lb-shot lb-shot-next" id="lbShotNext" type="button" aria-label="다음 컷" hidden>›</button>
   </div>
   <div class="lb-thumbs" id="lbThumbs" role="group" aria-label="디테일 샷 고르기" hidden></div>
   <div class="lb-info">
