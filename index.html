@@ -18,14 +18,14 @@
     --muted: #666666;
     --faint: #999999;
     --hair: #e3e3e3;
-    --bar-h: 64px;
+    --bar-h: 73px;   /* 실제 값은 스크립트가 헤더 높이를 재어 맞춥니다 */
     --pad: clamp(22px, 5vw, 56px);
     --maxw: 1280px;
     --img-radius: 0px;
   }
 
   @media (min-width: 720px) {
-    :root { --bar-h: 76px; }
+    :root { --bar-h: 78px; }
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -63,129 +63,95 @@
 
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-  /* ── Header ─────────────────────────────────────────────── */
+  /* ── Header ─────────────────────────────────────────────────
+     위줄 가운데에 Indigo, 바로 아래 줄 가운데에 가로 메뉴.
+     헤더 높이는 내용에 맞춰 늘어나고, 실제 높이를 재어 --bar-h에 넣습니다. */
   .bar {
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 30;
-    height: var(--bar-h);
     background: var(--bg);
   }
 
   .bar-inner {
-    height: 100%;
     max-width: calc(var(--maxw) + var(--pad) * 2);
     margin: 0 auto;
-    padding: 0 var(--pad);
+    padding: 13px var(--pad) 11px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 7px;
   }
 
   .brand {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 1;
+    text-align: center;
   }
 
-  /* ── 메뉴 버튼 (2줄 햄버거) ────────────────────────────────── */
-  .menu-btn {
+  /* ── 가로 메뉴 ─────────────────────────────────────────────── */
+  .nav { width: 100%; }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px clamp(9px, 2.2vw, 20px);
+  }
+
+  .nav-link {
     position: relative;
-    flex: 0 0 auto;
-    width: 44px;
-    height: 44px;
-    margin-right: -11px;
-    color: var(--ink);
-  }
-
-  .menu-btn span {
-    position: absolute;
-    left: 50%;
-    width: 22px;
-    height: 2px;
-    margin-left: -11px;
-    background: currentColor;
-    opacity: 0.6;
-    transition: opacity 0.18s ease, top 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .menu-btn span:nth-child(1) { top: 18.5px; }
-  .menu-btn span:nth-child(2) { top: 24.5px; }
-
-  .menu-btn:hover span,
-  .menu-btn:focus-visible span { opacity: 1; }
-
-  .menu-btn[aria-expanded="true"] span { top: 21px; opacity: 1; }
-  .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: rotate(45deg); }
-  .menu-btn[aria-expanded="true"] span:nth-child(2) { transform: rotate(-45deg); }
-
-  /* ── 오버레이 메뉴 ────────────────────────────────────────── */
-  .menu {
-    position: fixed;
-    inset: 0;
-    z-index: 25;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-    padding: calc(var(--bar-h) + clamp(18px, 4vh, 40px)) var(--pad) clamp(44px, 10vh, 108px);
-    overflow-y: auto;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
-  }
-
-  .menu.open {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.3s ease, visibility 0s linear 0s;
-  }
-
-  .menu-inner { margin-top: auto; width: 100%; }
-
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(6px, 1.4vh, 14px);
-  }
-
-  .menu-list li {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .menu.open .menu-list li { opacity: 1; transform: none; }
-  .menu.open .menu-list li:nth-child(1) { transition-delay: 0.04s; }
-  .menu.open .menu-list li:nth-child(2) { transition-delay: 0.09s; }
-  .menu.open .menu-list li:nth-child(3) { transition-delay: 0.14s; }
-  .menu.open .menu-list li:nth-child(4) { transition-delay: 0.19s; }
-  .menu.open .menu-list li:nth-child(5) { transition-delay: 0.24s; }
-  .menu.open .menu-list li:nth-child(6) { transition-delay: 0.29s; }
-
-  .menu-link {
     display: inline-block;
-    padding: 2px 0;
-    font-size: clamp(30px, 5.2vw, 50px);
-    font-weight: 700;
-    line-height: 1.14;
-    letter-spacing: -0.045em;
-    color: var(--ink);
-    opacity: 0.55;
-    transition: opacity 0.18s ease;
+    padding: 3px 0 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color 0.18s ease;
   }
 
-  .menu-link:hover,
-  .menu-link:focus-visible { opacity: 1; }
+  /* 지금 보는 화면은 진한 글씨 + 얇은 밑줄로만 은은하게 표시합니다. */
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-  .menu-link .ext {
-    margin-left: 0.24em;
-    font-size: 0.44em;
+  .nav-link:hover,
+  .nav-link:focus-visible { color: var(--ink); }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after { transform: scaleX(1); }
+
+  .nav-link[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+  .nav-link .ext {
+    margin-left: 0.16em;
+    font-size: 0.72em;
     font-weight: 500;
-    vertical-align: super;
-    opacity: 0.7;
+    vertical-align: 0.3em;
+    opacity: 0.75;
+  }
+
+  @media (min-width: 720px) {
+    .bar-inner { padding: 17px var(--pad) 15px; gap: 9px; }
+    .brand { font-size: 23px; }
+    .nav-list { gap: 4px clamp(18px, 2.4vw, 30px); }
+    .nav-link { font-size: 13px; padding: 4px 0 5px; }
   }
 
   /* ── Layout shell ───────────────────────────────────────── */
@@ -1083,25 +1049,18 @@
 <header class="bar">
   <div class="bar-inner">
     <a class="brand" href="#top" aria-label="맨 위로">Indigo</a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog">
-      <span></span>
-      <span></span>
-    </button>
+    <nav class="nav" aria-label="주요 메뉴">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#top">Home</a></li>
+        <li><a class="nav-link" href="#works">Works</a></li>
+        <li><a class="nav-link" href="#personal">Personal</a></li>
+        <li><a class="nav-link" href="#books">Books</a></li>
+        <li><a class="nav-link" href="#info">Info</a></li>
+        <li><a class="nav-link" id="navInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
   </div>
 </header>
-
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="메뉴" aria-hidden="true">
-  <nav class="menu-inner" aria-label="주요 메뉴">
-    <ul class="menu-list">
-      <li><a class="menu-link" href="#top">Home</a></li>
-      <li id="navWorks"><a class="menu-link" href="#works">Works</a></li>
-      <li id="navPersonal"><a class="menu-link" href="#personal">Personal</a></li>
-      <li id="navBooks"><a class="menu-link" href="#books">Books</a></li>
-      <li><a class="menu-link" href="#info">Info</a></li>
-      <li><a class="menu-link" id="navInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
-    </ul>
-  </nav>
-</div>
 
 <main id="top">
   <noscript><div class="inner"><p class="note">작품 정보를 보려면 브라우저의 JavaScript를 켜 주세요.</p></div></noscript>
@@ -1244,7 +1203,6 @@ let currentFilter = "all";
 let lbIndex = -1;
 let lbList = [];       // 라이트박스에서 넘겨 보는 작품(또는 도서) 목록
 let lbMode = "work";   // "work" = 작품 라이트박스, "book" = 도서 라이트박스
-let menuOpen = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2245,6 +2203,7 @@ function jumpTop() {
 function applyRoute() {
   const hash = location.hash || "";
   document.body.dataset.view = viewFromHash(hash);
+  markActiveNav(hash);
 
   if (!hash || hash === "#top" || hash === "#works" || hash === "#personal" || hash === "#books") {
     jumpTop();
@@ -2272,45 +2231,21 @@ function navigateTo(hash) {
   location.hash = next;
 }
 
-/* ── 메뉴 ──────────────────────────────────────────────── */
-function menuFocusables() {
-  const links = [...$("menu").querySelectorAll(".menu-link")].filter((a) => !a.closest("[hidden]"));
-  return [$("menuBtn"), ...links];
+/* 위줄 가운데 로고, 아래줄 가로 메뉴: 지금 화면의 항목에만 표시를 남깁니다. */
+function markActiveNav(hash) {
+  const key = ["#works", "#personal", "#books", "#info"].indexOf(hash) >= 0 ? hash : "#top";
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    if (link.getAttribute("href") === key) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 }
 
-function openMenu() {
-  if (menuOpen) return;
-  menuOpen = true;
-  $("menu").classList.add("open");
-  $("menu").setAttribute("aria-hidden", "false");
-  $("menuBtn").setAttribute("aria-expanded", "true");
-  document.body.classList.add("lock");
-  const first = menuFocusables()[1];
-  if (first) first.focus({ preventScroll: true });
-}
-
-function closeMenu(restoreFocus) {
-  if (!menuOpen) return;
-  menuOpen = false;
-  $("menu").classList.remove("open");
-  $("menu").setAttribute("aria-hidden", "true");
-  $("menuBtn").setAttribute("aria-expanded", "false");
-  if (!$("lightbox").classList.contains("open")) document.body.classList.remove("lock");
-  const active = document.activeElement;
-  if (restoreFocus || (active && $("menu").contains(active))) {
-    $("menuBtn").focus({ preventScroll: true });
-  }
-}
-
-function trapMenuFocus(e) {
-  const items = menuFocusables();
-  const i = items.indexOf(document.activeElement);
-  if (e.shiftKey) {
-    if (i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
-  } else if (i === -1 || i === items.length - 1) {
-    e.preventDefault();
-    items[0].focus();
-  }
+/* 헤더가 두 줄이 되어 높이가 달라지므로 실제 높이를 재어 --bar-h에 넣습니다. */
+function syncBarHeight() {
+  const bar = document.querySelector(".bar");
+  if (!bar) return;
+  const h = Math.ceil(bar.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty("--bar-h", h + "px");
 }
 
 function bindStaticUI() {
@@ -2339,25 +2274,26 @@ function bindStaticUI() {
     else if (mq.addListener) mq.addListener(onBreak);
   }
 
-  $("menuBtn").addEventListener("click", () => {
-    if (menuOpen) closeMenu(true);
-    else openMenu();
+  // 헤더 높이는 글꼴이 늦게 준비되거나 폭이 바뀌어도 다시 잽니다.
+  syncBarHeight();
+  window.addEventListener("resize", syncBarHeight);
+  window.addEventListener("orientationchange", syncBarHeight);
+  if (typeof ResizeObserver === "function") new ResizeObserver(syncBarHeight).observe(document.querySelector(".bar"));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBarHeight);
+
+  // 가로 메뉴 항목은 예전 전체화면 메뉴와 똑같은 규칙으로 화면을 바꿉니다.
+  document.querySelectorAll(".nav-list .nav-link").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href") || "";
+      if (!href.startsWith("#")) return;   // Instagram처럼 바깥으로 나가는 링크는 그대로 둡니다.
+      e.preventDefault();
+      navigateTo(href);
+    });
   });
 
-  // 항목을 누르면 그 화면으로 넘어가며 닫히고, 빈 곳을 누르면 닫힙니다.
-  $("menu").addEventListener("click", (e) => {
-    const link = e.target.closest("a");
-    if (!link) { closeMenu(true); return; }
-    const href = link.getAttribute("href") || "";
-    if (!href.startsWith("#")) { closeMenu(); return; }
-    e.preventDefault();
-    closeMenu(true);
-    navigateTo(href);
-  });
-
+  // 위쪽 로고를 누르면 홈 맨 위로 돌아갑니다.
   document.querySelector(".brand").addEventListener("click", (e) => {
     e.preventDefault();
-    if (menuOpen) closeMenu(true);
     navigateTo("#top");
   });
 
@@ -2366,11 +2302,6 @@ function bindStaticUI() {
   window.addEventListener("popstate", applyRoute);
 
   document.addEventListener("keydown", (e) => {
-    if (menuOpen) {
-      if (e.key === "Escape") { e.preventDefault(); closeMenu(true); return; }
-      if (e.key === "Tab") trapMenuFocus(e);
-      return;
-    }
     if ($("lightbox").classList.contains("open")) {
       if (e.key === "Escape") {
         e.preventDefault();
