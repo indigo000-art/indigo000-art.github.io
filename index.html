@@ -448,8 +448,18 @@
     .hero-mosaic[data-count="3"] { grid-template-columns: 1fr 1fr; }
     .mosaic-foot { gap: 10px 14px; }
     .mosaic-foot .deck-zoom { margin-left: auto; }
-    /* 좁은 타일에서도 캡션이 한 줄로 정리되게 */
-    .mosaic-cap { flex-wrap: nowrap; gap: 5px; padding: 16px 10px 8px; }
+    /* 좁은 타일에서는 캡션을 모서리에 작은 칩처럼 앉힙니다. */
+    .mosaic-cap {
+      inset: auto auto 8px 8px;
+      max-width: calc(100% - 16px);
+      flex-wrap: nowrap;
+      gap: 5px;
+      padding: 3px 7px;
+      font-size: 10px;
+      background: rgba(17, 17, 17, 0.34);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
     .mosaic-cap .cap-title {
       min-width: 0;
       overflow: hidden;
