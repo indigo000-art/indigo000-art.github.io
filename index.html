@@ -83,7 +83,7 @@
   }
 
   .brand {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 1;
@@ -132,6 +132,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: calc(100vh - var(--bar-h));
     min-height: calc(100svh - var(--bar-h));
     padding: clamp(20px, 4vh, 48px) var(--pad) clamp(36px, 6vh, 72px);
   }
@@ -409,7 +410,6 @@
 
   /* ── Footer ─────────────────────────────────────────────── */
   .footer {
-    border-top: 1px solid var(--hair);
     padding: 26px 0 40px;
     font-size: 12px;
     color: var(--faint);
@@ -651,8 +651,9 @@ function catLabel(work) {
 
 /* 히어로 → 작가 소개 문장 한 줄로 */
 function heroSentence(hero) {
-  const parts = [hero.titlePrefix, hero.titleMain, hero.titleHighlight, hero.titleSuffix];
-  return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  const head = [hero.titlePrefix, hero.titleMain].filter(Boolean).join(" ").trim();
+  const tail = String(hero.titleHighlight || "").trim() + String(hero.titleSuffix || "").trim();
+  return [head, tail].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }
 
 /* ── 히어로 ────────────────────────────────────────────── */
@@ -845,9 +846,11 @@ function renderBooks(site) {
 
       const sub = el("div", "book-sub");
       if (book.pub) sub.appendChild(document.createTextNode(book.pub));
-      if (book.badge) {
+      // 출판사 정보에 이미 들어 있는 배지 문구는 한 번만 보여 줍니다.
+      const badge = String(book.badge || "").trim();
+      if (badge && !(book.pub && String(book.pub).includes(badge))) {
         if (book.pub) sub.appendChild(el("span", "dot", " · "));
-        sub.appendChild(document.createTextNode(book.badge));
+        sub.appendChild(document.createTextNode(badge));
       }
       if (sub.textContent) item.appendChild(sub);
       list.appendChild(item);
