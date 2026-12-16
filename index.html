@@ -21,6 +21,7 @@
     --bar-h: 64px;
     --pad: clamp(22px, 5vw, 56px);
     --maxw: 1280px;
+    --img-radius: 10px;
   }
 
   @media (min-width: 720px) {
@@ -252,6 +253,7 @@
     height: auto;
     max-width: 100%;
     max-height: 70vh;
+    border-radius: var(--img-radius);
   }
 
   .hero-cap {
@@ -348,6 +350,7 @@
   .work-btn img {
     width: 100%;
     height: auto;
+    border-radius: var(--img-radius);
     transition: opacity 0.25s ease;
   }
 
@@ -608,6 +611,7 @@
     height: auto;
     max-width: 100%;
     max-height: 76vh;
+    border-radius: var(--img-radius);
   }
 
   /* 그 아래: 작품 제목 · 메타 · 설명 */
@@ -666,6 +670,7 @@
     aspect-ratio: 3 / 4;
     object-fit: cover;
     background: #f3f3f3;
+    border-radius: var(--img-radius);
   }
 
   @media (max-width: 560px) {
