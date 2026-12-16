@@ -89,23 +89,102 @@
     line-height: 1;
   }
 
-  .nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2.4vw, 30px);
-    font-size: 14.5px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+  /* ── 메뉴 버튼 (2줄 햄버거) ────────────────────────────────── */
+  .menu-btn {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    color: var(--ink);
   }
 
-  .nav a {
+  .menu-btn span {
+    position: absolute;
+    left: 50%;
+    width: 22px;
+    height: 1.6px;
+    margin-left: -11px;
+    background: currentColor;
+    opacity: 0.45;
+    transition: opacity 0.18s ease, top 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .menu-btn span:nth-child(1) { top: 19px; }
+  .menu-btn span:nth-child(2) { top: 25px; }
+
+  .menu-btn:hover span,
+  .menu-btn:focus-visible span { opacity: 1; }
+
+  .menu-btn[aria-expanded="true"] span { top: 22px; opacity: 1; }
+  .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:nth-child(2) { transform: rotate(-45deg); }
+
+  /* ── 오버레이 메뉴 ────────────────────────────────────────── */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    padding: calc(var(--bar-h) + clamp(18px, 4vh, 40px)) var(--pad) clamp(44px, 10vh, 108px);
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .menu.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s linear 0s;
+  }
+
+  .menu-inner { margin-top: auto; width: 100%; }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.4vh, 14px);
+  }
+
+  .menu-list li {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .menu.open .menu-list li { opacity: 1; transform: none; }
+  .menu.open .menu-list li:nth-child(1) { transition-delay: 0.04s; }
+  .menu.open .menu-list li:nth-child(2) { transition-delay: 0.09s; }
+  .menu.open .menu-list li:nth-child(3) { transition-delay: 0.14s; }
+  .menu.open .menu-list li:nth-child(4) { transition-delay: 0.19s; }
+  .menu.open .menu-list li:nth-child(5) { transition-delay: 0.24s; }
+
+  .menu-link {
+    display: inline-block;
+    padding: 2px 0;
+    font-size: clamp(30px, 5.2vw, 50px);
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.045em;
     color: var(--ink);
-    opacity: 0.5;
+    opacity: 0.36;
     transition: opacity 0.18s ease;
   }
 
-  .nav a:hover,
-  .nav a:focus-visible { opacity: 1; }
+  .menu-link:hover,
+  .menu-link:focus-visible { opacity: 1; }
+
+  .menu-link .ext {
+    margin-left: 0.24em;
+    font-size: 0.44em;
+    font-weight: 500;
+    vertical-align: super;
+    opacity: 0.7;
+  }
 
   /* ── Layout shell ───────────────────────────────────────── */
   main { padding-top: var(--bar-h); }
@@ -117,7 +196,7 @@
     padding: 0 var(--pad);
   }
 
-  #works, #info, #books { scroll-margin-top: calc(var(--bar-h) + 8px); }
+  #works, #info, #books, #booksBlock { scroll-margin-top: calc(var(--bar-h) + 8px); }
 
   .label {
     font-size: 12px;
@@ -522,13 +601,24 @@
 <header class="bar">
   <div class="bar-inner">
     <a class="brand" href="#top" aria-label="맨 위로">Indigo</a>
-    <nav class="nav" aria-label="주요 메뉴">
-      <a href="#works" id="navWorks">Works</a>
-      <a href="#books" id="navBooks">Books</a>
-      <a href="#info" id="navInfo">Info</a>
-    </nav>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog">
+      <span></span>
+      <span></span>
+    </button>
   </div>
 </header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="메뉴" aria-hidden="true">
+  <nav class="menu-inner" aria-label="주요 메뉴">
+    <ul class="menu-list">
+      <li><a class="menu-link" href="#top">Home</a></li>
+      <li id="navWorks" hidden><a class="menu-link" href="#works">Works</a></li>
+      <li id="navBooks" hidden><a class="menu-link" href="#booksBlock">Books</a></li>
+      <li><a class="menu-link" href="#info">Info</a></li>
+      <li><a class="menu-link" id="navInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </nav>
+</div>
 
 <main id="top">
   <noscript><div class="inner"><p class="note">작품 정보를 보려면 브라우저의 JavaScript를 켜 주세요.</p></div></noscript>
@@ -621,6 +711,7 @@ let WORKS = [];        // 화면에 올릴 작품(이미지가 있는 것만)
 let SHOWN = [];        // 현재 필터에 걸린 작품
 let currentFilter = "all";
 let lbIndex = -1;
+let menuOpen = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -719,6 +810,7 @@ function renderWorks() {
   }
 
   $("works").hidden = false;
+  $("navWorks").hidden = false;
   paintGallery();
 }
 
@@ -779,6 +871,7 @@ function renderInfo(site) {
 
   const handle = instaHandle(contact.instagram) || INSTA_FALLBACK;
   $("footerInsta").href = instaUrl(handle);
+  $("navInsta").href = instaUrl(handle);
 
   const links = $("contactLinks");
   links.textContent = "";
@@ -924,13 +1017,94 @@ function stepLightbox(delta) {
   openLightbox(next);
 }
 
+/* ── 메뉴 ──────────────────────────────────────────────── */
+function menuFocusables() {
+  const links = [...$("menu").querySelectorAll(".menu-link")].filter((a) => !a.closest("[hidden]"));
+  return [$("menuBtn"), ...links];
+}
+
+function openMenu() {
+  if (menuOpen) return;
+  menuOpen = true;
+  $("menu").classList.add("open");
+  $("menu").setAttribute("aria-hidden", "false");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+  document.body.classList.add("lock");
+  const first = menuFocusables()[1];
+  if (first) first.focus({ preventScroll: true });
+}
+
+function closeMenu(restoreFocus) {
+  if (!menuOpen) return;
+  menuOpen = false;
+  $("menu").classList.remove("open");
+  $("menu").setAttribute("aria-hidden", "true");
+  $("menuBtn").setAttribute("aria-expanded", "false");
+  if (!$("lightbox").classList.contains("open")) document.body.classList.remove("lock");
+  const active = document.activeElement;
+  if (restoreFocus || (active && $("menu").contains(active))) {
+    $("menuBtn").focus({ preventScroll: true });
+  }
+}
+
+/* 메뉴에서 고른 곳으로 이동하고 메뉴를 닫습니다. */
+function goTo(hash) {
+  closeMenu();
+  requestAnimationFrame(() => {
+    if (!hash || hash === "#" || hash === "#top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    let target = null;
+    try { target = document.querySelector(hash); } catch (err) { target = null; }
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+function trapMenuFocus(e) {
+  const items = menuFocusables();
+  const i = items.indexOf(document.activeElement);
+  if (e.shiftKey) {
+    if (i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+  } else if (i === -1 || i === items.length - 1) {
+    e.preventDefault();
+    items[0].focus();
+  }
+}
+
 function bindStaticUI() {
   $("lbClose").addEventListener("click", closeLightbox);
   $("lightbox").addEventListener("click", (e) => {
     if (e.target === $("lightbox") || e.target.classList.contains("lb-stage")) closeLightbox();
   });
 
+  $("menuBtn").addEventListener("click", () => {
+    if (menuOpen) closeMenu(true);
+    else openMenu();
+  });
+
+  // 항목을 누르면 이동하며 닫히고, 빈 곳을 누르면 닫힙니다.
+  $("menu").addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (!link) { closeMenu(true); return; }
+    const href = link.getAttribute("href") || "";
+    if (!href.startsWith("#")) { closeMenu(); return; }
+    e.preventDefault();
+    goTo(href);
+  });
+
+  document.querySelector(".brand").addEventListener("click", (e) => {
+    if (!menuOpen) return;
+    e.preventDefault();
+    goTo("#top");
+  });
+
   document.addEventListener("keydown", (e) => {
+    if (menuOpen) {
+      if (e.key === "Escape") { e.preventDefault(); closeMenu(true); return; }
+      if (e.key === "Tab") trapMenuFocus(e);
+      return;
+    }
     if (!$("lightbox").classList.contains("open")) return;
     if (e.key === "Escape") closeLightbox();
     if (e.key === "ArrowRight") stepLightbox(1);
