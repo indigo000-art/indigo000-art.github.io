@@ -748,7 +748,7 @@
 <script>
 const DATA_URL = "data/site.json";
 const INSTA_FALLBACK = "_in.dig0";
-const CAT_ORDER = ["personal", "book", "sketch"];
+const CAT_ORDER = ["book", "sketch"];   // Works 화면 분류 (Personal은 전용 화면에서 보여 줍니다)
 const CAT_LABELS = { personal: "개인작", book: "출판·표지", sketch: "러프·스케치" };
 const CAT_FILTERS = { personal: "Personal", book: "Books", sketch: "Sketch" };
 
@@ -822,7 +822,9 @@ function renderHero(site) {
 /* ── 작품 갤러리 ────────────────────────────────────────── */
 function renderWorks() {
   const works = Array.isArray(SITE.works) ? SITE.works : [];
-  WORKS = works.filter((w) => safeImage(w.src));
+  // Works 화면에는 개인작(cat === "personal")을 제외한 출판·스케치 작업만 올립니다.
+  WORKS = works.filter((w) => w.cat !== "personal" && safeImage(w.src));
+  currentFilter = "all";
 
   const filters = $("filters");
   const empty = $("worksEmpty");
