@@ -162,6 +162,7 @@
   .menu.open .menu-list li:nth-child(3) { transition-delay: 0.14s; }
   .menu.open .menu-list li:nth-child(4) { transition-delay: 0.19s; }
   .menu.open .menu-list li:nth-child(5) { transition-delay: 0.24s; }
+  .menu.open .menu-list li:nth-child(6) { transition-delay: 0.29s; }
 
   .menu-link {
     display: inline-block;
@@ -198,12 +199,21 @@
 
   #works, #info, #books, #booksBlock { scroll-margin-top: calc(var(--bar-h) + 8px); }
 
-  /* ── 화면 전환 (Home ↔ Works) ──────────────────────────────
+  /* ── 화면 전환 (Home ↔ Works ↔ Personal) ────────────────────
      홈에서는 작품 화면을 숨기고, 작품 화면(#works)에서는
-     히어로와 하단 소개를 숨겨 작품만 펼칩니다. */
-  body[data-view="home"] .works { display: none; }
+     히어로와 하단 소개를 숨겨 작품만 펼칩니다.
+     개인작 화면(#personal)에서는 히어로·소개·Works를 숨기고
+     개인작만 펼칩니다. */
+  body[data-view="home"] .works,
+  body[data-view="personal"] .works { display: none; }
+
   body[data-view="works"] .hero,
-  body[data-view="works"] .info { display: none; }
+  body[data-view="works"] .info,
+  body[data-view="personal"] .hero,
+  body[data-view="personal"] .info { display: none; }
+
+  .personal { display: none; }
+  body[data-view="personal"] .personal { display: block; }
 
   .label {
     font-size: 12px;
@@ -259,10 +269,12 @@
 
   .hero-cap .cap-title { color: var(--muted); }
 
-  /* ── Works (전용 화면) ──────────────────────────────────── */
-  .works { padding: clamp(20px, 3vw, 40px) 0 clamp(56px, 9vw, 128px); }
+  /* ── Works · Personal (전용 화면) ────────────────────────── */
+  .works,
+  .personal { padding: clamp(20px, 3vw, 40px) 0 clamp(56px, 9vw, 128px); }
 
-  body[data-view="works"] .works { padding-top: clamp(22px, 5vh, 56px); }
+  body[data-view="works"] .works,
+  body[data-view="personal"] .personal { padding-top: clamp(22px, 5vh, 56px); }
 
   .works-head {
     display: flex;
@@ -637,6 +649,7 @@
     <ul class="menu-list">
       <li><a class="menu-link" href="#top">Home</a></li>
       <li id="navWorks"><a class="menu-link" href="#works">Works</a></li>
+      <li id="navPersonal"><a class="menu-link" href="#personal">Personal</a></li>
       <li id="navBooks" hidden><a class="menu-link" href="#booksBlock">Books</a></li>
       <li><a class="menu-link" href="#info">Info</a></li>
       <li><a class="menu-link" id="navInsta" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
@@ -667,6 +680,16 @@
       </div>
       <div class="gallery" id="gallery"></div>
       <p class="works-empty" id="worksEmpty" hidden>등록된 작품이 아직 없습니다.</p>
+    </div>
+  </section>
+
+  <section class="personal" id="personal" aria-label="개인작">
+    <div class="inner">
+      <div class="works-head">
+        <h1 class="works-title">Personal</h1>
+      </div>
+      <div class="gallery" id="personalGallery"></div>
+      <p class="works-empty" id="personalEmpty" hidden>등록된 개인작이 아직 없습니다.</p>
     </div>
   </section>
 
@@ -734,8 +757,10 @@ const $ = (id) => document.getElementById(id);
 let SITE = {};
 let WORKS = [];        // 화면에 올릴 작품(이미지가 있는 것만)
 let SHOWN = [];        // 현재 필터에 걸린 작품
+let PERSONAL = [];     // 개인작 화면에 올릴 작품 (cat === "personal")
 let currentFilter = "all";
 let lbIndex = -1;
+let lbList = [];       // 라이트박스에서 넘겨 보는 작품 목록
 let menuOpen = false;
 
 function el(tag, className, text) {
@@ -844,12 +869,15 @@ function renderWorks() {
 }
 
 function paintGallery() {
-  const gallery = $("gallery");
+  SHOWN = WORKS.filter((w) => currentFilter === "all" || w.cat === currentFilter);
+  fillGallery($("gallery"), SHOWN);
+}
+
+/* 갤러리 하나(Works 또는 Personal)에 작품들을 채웁니다. */
+function fillGallery(gallery, list) {
   gallery.textContent = "";
 
-  SHOWN = WORKS.filter((w) => currentFilter === "all" || w.cat === currentFilter);
-
-  SHOWN.forEach((work, index) => {
+  list.forEach((work, index) => {
     const fig = el("figure", "work");
 
     const btn = document.createElement("button");
@@ -863,7 +891,7 @@ function paintGallery() {
     img.loading = index < 3 ? "eager" : "lazy";
     img.decoding = "async";
     btn.appendChild(img);
-    btn.addEventListener("click", () => openLightbox(index));
+    btn.addEventListener("click", () => openLightbox(index, list));
 
     const cap = el("figcaption", "work-cap");
     cap.appendChild(el("span", "work-title", work.title || ""));
@@ -873,6 +901,26 @@ function paintGallery() {
     fig.appendChild(cap);
     gallery.appendChild(fig);
   });
+}
+
+/* ── 개인작 갤러리 (Personal 전용 화면) ─────────────────── */
+function renderPersonal() {
+  const works = Array.isArray(SITE.works) ? SITE.works : [];
+  PERSONAL = works.filter((w) => w.cat === "personal" && safeImage(w.src));
+
+  const gallery = $("personalGallery");
+  const empty = $("personalEmpty");
+
+  if (!PERSONAL.length) {
+    gallery.textContent = "";
+    gallery.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+
+  empty.hidden = true;
+  gallery.hidden = false;
+  fillGallery(gallery, PERSONAL);
 }
 
 /* ── 소개 ──────────────────────────────────────────────── */
@@ -1002,8 +1050,9 @@ function renderBooks(site) {
 }
 
 /* ── 라이트박스 ────────────────────────────────────────── */
-function openLightbox(index) {
+function openLightbox(index, list) {
   lbIndex = index;
+  lbList = Array.isArray(list) ? list : SHOWN;
 
   if (index < 0) {
     // 대표 작품
@@ -1016,7 +1065,7 @@ function openLightbox(index) {
     $("lbDesc").textContent = "";
     $("lbCounter").textContent = "";
   } else {
-    const work = SHOWN[index];
+    const work = lbList[index];
     if (!work) return;
     $("lbImg").src = safeImage(work.src);
     $("lbImg").alt = work.title || "";
@@ -1024,7 +1073,7 @@ function openLightbox(index) {
     const meta = [work.meta, catLabel(work)].filter(Boolean).join(" · ");
     $("lbMeta").textContent = meta;
     $("lbDesc").textContent = work.desc || "";
-    $("lbCounter").textContent = SHOWN.length > 1 ? (index + 1) + " / " + SHOWN.length : "";
+    $("lbCounter").textContent = lbList.length > 1 ? (index + 1) + " / " + lbList.length : "";
   }
 
   $("lightbox").classList.add("open");
@@ -1041,14 +1090,16 @@ function closeLightbox() {
 }
 
 function stepLightbox(delta) {
-  if (lbIndex < 0 || SHOWN.length < 2) return;
-  const next = (lbIndex + delta + SHOWN.length) % SHOWN.length;
-  openLightbox(next);
+  if (lbIndex < 0 || lbList.length < 2) return;
+  const next = (lbIndex + delta + lbList.length) % lbList.length;
+  openLightbox(next, lbList);
 }
 
-/* ── 화면 전환 (Home ↔ Works) ──────────────────────────── */
+/* ── 화면 전환 (Home ↔ Works ↔ Personal) ───────────────── */
 function viewFromHash(hash) {
-  return hash === "#works" ? "works" : "home";
+  if (hash === "#works") return "works";
+  if (hash === "#personal") return "personal";
+  return "home";
 }
 
 /* 화면을 바꿀 때는 부드러운 이동 없이 바로 맨 위로 올립니다. */
@@ -1065,7 +1116,7 @@ function applyRoute() {
   const hash = location.hash || "";
   document.body.dataset.view = viewFromHash(hash);
 
-  if (!hash || hash === "#top" || hash === "#works") {
+  if (!hash || hash === "#top" || hash === "#works" || hash === "#personal") {
     jumpTop();
     return;
   }
@@ -1159,6 +1210,7 @@ function bindStaticUI() {
 
   // 뒤로가기·앞으로가기·주소 직접 입력 모두 같은 규칙으로 화면을 맞춥니다.
   window.addEventListener("hashchange", applyRoute);
+  window.addEventListener("popstate", applyRoute);
 
   document.addEventListener("keydown", (e) => {
     if (menuOpen) {
@@ -1193,6 +1245,7 @@ async function init() {
 
   renderHero(SITE);
   renderWorks();
+  renderPersonal();
   renderInfo(SITE);
   renderBooks(SITE);
 
