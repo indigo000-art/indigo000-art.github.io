@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>INDIGO. · 김이현 포트폴리오</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-2: #F2EDE4;
+    --ink: #182238;
+    --ink-soft: #566074;
+    --ink-faint: #8C94A4;
+    --accent: #D4652A;
+    --accent-soft: rgba(212, 101, 42, 0.11);
+    --indigo: #243866;
+    --line: rgba(24, 34, 56, 0.1);
+    --shadow: 0 10px 30px rgba(24, 34, 56, 0.06);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141B;
+      --surface: #1A1F2B;
+      --surface-2: #232938;
+      --ink: #F2EFE9;
+      --ink-soft: #B2B9C7;
+      --ink-faint: #757E91;
+      --accent: #F08A4B;
+      --accent-soft: rgba(240, 138, 75, 0.14);
+      --indigo: #94B0F2;
+      --line: rgba(242, 239, 233, 0.1);
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: clip;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+
+  /* Container */
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 40px 0 32px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 800px) {
+    .hero {
+      padding: 64px 0 48px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+    }
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero h1 {
+    font-family: 'Hahmlet', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.28;
+    font-weight: 600;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--indigo);
+    border-bottom: 2px solid var(--accent-soft);
+  }
+
+  .hero-desc {
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 0 0 24px;
+    max-width: 520px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .hero-card {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    aspect-ratio: 3 / 4;
+    max-height: 460px;
+    width: 100%;
+    margin: 0 auto;
+    cursor: pointer;
+  }
+
+  .hero-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-card-cap {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(17, 20, 27, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+  }
+
+  .hero-card-cap span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  /* Section header */
+  .sec {
+    padding: 40px 0 16px;
+  }
+
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .sec-title {
+    font-family: 'Hahmlet', serif;
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .sec-sub {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin: 4px 0 0;
+  }
+
+  /* Filter tabs */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .pill.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Works Grid */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .work-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .work-thumb {
+    aspect-ratio: 4 / 5;
+    background: var(--surface-2);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .work-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .work-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(17, 20, 27, 0.72);
+    color: #fff;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .work-body {
+    padding: 12px 14px 14px;
+  }
+
+  .work-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin: 0 0 3px;
+    line-height: 1.35;
+  }
+
+  .work-meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  /* Bibliography */
+  .bib-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 720px) {
+    .bib-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  .bib-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bib-name {
+    font-family: 'Hahmlet', serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .bib-pub {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .bib-badge {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+  }
+
+  .bib-badge.live {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Contact card */
+  .contact-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 720px) {
+    .contact-box {
+      padding: 32px;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+    }
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13.5px;
+    min-width: 0;
+  }
+
+  .contact-row span.val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copy-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 36px 20px 12px;
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Lightbox Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(12, 15, 22, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 20px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-img-wrap {
+    background: var(--surface-2);
+    max-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .modal-img-wrap img {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .modal-info {
+    padding: 18px 20px 22px;
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .modal-info h3 {
+    font-family: 'Hahmlet', serif;
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+
+  .modal-meta {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .modal-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .modal-close {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#" class="brand"><span class="brand-dot"></span>INDIGO.</a>
+    <nav class="nav">
+      <a href="#works">Works</a>
+      <a href="#books">Books</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">ILLUSTRATOR · SEOUL</div>
+      <h1>일상의 빛과 온기를 그리는<br>일러스트레이터 <em>인디고</em>입니다.</h1>
+      <p class="hero-desc">
+        어린이·청소년 동화의 표지와 본문 삽화를 주로 그리며,
+        한국의 일상 풍경과 계절의 빛을 담은 개인 작업을 이어가고 있습니다.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact">작업·협업 문의</a>
+        <a class="btn" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">Instagram @_in.dig0</a>
+      </div>
+      <div class="stats">
+        <div>
+          <div class="stat-num">6.1만+</div>
+          <div class="stat-label">Instagram 팔로워</div>
+        </div>
+        <div>
+          <div class="stat-num">10권+</div>
+          <div class="stat-label">출간 표지·삽화</div>
+        </div>
+        <div>
+          <div class="stat-num">Coloso</div>
+          <div class="stat-label">온라인 클래스 연사</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card" data-work="0">
+      <img src="assets/subway_sunset.jpg" alt="지하철 노을 일러스트">
+      <div class="hero-card-cap">
+        <span>노을 지는 퇴근길</span>
+        <span>PERSONAL · 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="works">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">Selected Works</h2>
+        <p class="sec-sub">작품을 누르면 큰 화면과 작업 노트를 볼 수 있어요.</p>
+      </div>
+      <div class="filters" role="tablist">
+        <button class="pill active" data-filter="all">전체</button>
+        <button class="pill" data-filter="personal">개인작</button>
+        <button class="pill" data-filter="book">출판·표지</button>
+        <button class="pill" data-filter="sketch">러프·스케치</button>
+      </div>
+    </div>
+
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="sec" id="books">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">Books &amp; Clients</h2>
+        <p class="sec-sub">출간 단행본과 진행 중인 출판 작업 기록입니다.</p>
+      </div>
+    </div>
+
+    <div class="bib-grid">
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《너와 함께라면 어디든 좋아》</div>
+          <div class="bib-pub">글·그림 인디고</div>
+        </div>
+        <span class="bib-badge">글·그림</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《불량 로봇 릭스비 1·2》</div>
+          <div class="bib-pub">스푼북</div>
+        </div>
+        <span class="bib-badge">표지·삽화</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《책방거리 수사대 1·2》</div>
+          <div class="bib-pub">사계절출판사</div>
+        </div>
+        <span class="bib-badge">본문 삽화</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《나의 이상한 업그레이드》</div>
+          <div class="bib-pub">조은화 글 · 인디고 그림</div>
+        </div>
+        <span class="bib-badge">표지·삽화</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《광대 특공대》 · 《시간 유전자》</div>
+          <div class="bib-pub">단행본</div>
+        </div>
+        <span class="bib-badge">출간 삽화</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《지금 우리 학교는》</div>
+          <div class="bib-pub">북멘토 · 2027.03 출간 예정</div>
+        </div>
+        <span class="bib-badge live">진행 중</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《리플레이: 꿈을 잃어버린 나에게》</div>
+          <div class="bib-pub">마이디어북스</div>
+        </div>
+        <span class="bib-badge live">표지 진행</span>
+      </div>
+      <div class="bib-item">
+        <div>
+          <div class="bib-name">《열두 살, 내 마음이 알고 싶어》</div>
+          <div class="bib-pub">창비교육</div>
+        </div>
+        <span class="bib-badge live">표지 진행</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="contact-box">
+      <div>
+        <div class="eyebrow">COMMISSION &amp; CONTACT</div>
+        <h2 class="sec-title" style="margin-bottom:8px;">함께 이야기를 그려요</h2>
+        <p class="sec-sub" style="margin:0;">
+          단행본 표지(양면·단면) 및 본문 삽화, 브랜드 일러스트·콘텐츠 협업을 진행합니다.
+          원고 개요와 희망 일정을 함께 보내주시면 빠르게 회신드립니다.
+        </p>
+      </div>
+      <div class="contact-list">
+        <div class="contact-row">
+          <span>이메일</span>
+          <span class="val" style="user-select:text;-webkit-user-select:text;">digo_000@naver.com</span>
+        </div>
+        <a class="contact-row" href="https://www.instagram.com/_in.dig0/" target="_blank" rel="noopener">
+          <span>Instagram</span>
+          <span class="val">@_in.dig0 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 INDIGO (KIM IHYEON). ALL RIGHTS RESERVED.
+</footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt="">
+    </div>
+    <div class="modal-info">
+      <div class="modal-top">
+        <div>
+          <h3 id="modalTitle"></h3>
+          <div class="modal-meta" id="modalMeta"></div>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKS = [
+  {
+    src: "assets/subway_sunset.jpg",
+    title: "노을 지는 퇴근길",
+    cat: "personal",
+    catLabel: "개인작",
+    meta: "개인 일러스트 · 2026",
+    desc: "지하철 창밖으로 쏟아지는 노을빛과 따뜻한 종이 질감을 살린 일상 일러스트입니다."
+  },
+  {
+    src: "assets/rixby_cover.jpg",
+    title: "《불량 로봇 릭스비》 표지",
+    cat: "book",
+    catLabel: "출판·표지",
+    meta: "스푼북 · 표지 일러스트",
+    desc: "요리사가 된 귀여운 로봇 릭스비와 아이들의 활기찬 급식실 장면을 담은 표지 작업입니다."
+  },
+  {
+    src: "assets/book_wherever.jpg",
+    title: "《너와 함께라면 어디든 좋아》",
+    cat: "book",
+    catLabel: "출판·표지",
+    meta: "글·그림 인디고 · 단행본",
+    desc: "인디고 작가의 글과 그림이 함께 담긴 단행본 표지입니다."
+  },
+  {
+    src: "assets/waves_girl.jpg",
+    title: "푸른 파도 위에서",
+    cat: "personal",
+    catLabel: "개인작",
+    meta: "개인 일러스트 · @_in.dig0",
+    desc: "시원한 짙은 파랑과 역동적인 파도 물보라가 돋보이는 여름 일러스트입니다."
+  },
+  {
+    src: "assets/winter_hanbok_rough.jpg",
+    title: "동트는 겨울 평야의 소녀",
+    cat: "sketch",
+    catLabel: "러프·스케치",
+    meta: "개인작 러프 스케치 · 2026",
+    desc: "차가운 새벽빛 겨울 평야와 동트는 따뜻한 햇살의 대비를 잡은 러프 스케치입니다."
+  },
+  {
+    src: "assets/replay_rough.jpg",
+    title: "《리플레이》 표지 러프",
+    cat: "sketch",
+    catLabel: "러프·스케치",
+    meta: "마이디어북스 · 표지 구도 러프",
+    desc: "학교 복도를 배경으로 밴드 크레센트 친구들의 역동적인 구도를 잡은 표지 러프입니다."
+  },
+  {
+    src: "assets/holiday_rough.jpg",
+    title: "겨울밤의 홀리데이",
+    cat: "sketch",
+    catLabel: "러프·스케치",
+    meta: "윈저 일러스트 러프 · 2026",
+    desc: "눈 내리는 겨울밤 트리 앞에서 춤추는 두 사람과 고양이를 담은 러프 스케치입니다."
+  }
+];
+
+const gallery = document.getElementById("gallery");
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+const modalTitle = document.getElementById("modalTitle");
+const modalMeta = document.getElementById("modalMeta");
+const modalDesc = document.getElementById("modalDesc");
+
+let currentFilter = "all";
+
+function renderGallery() {
+  gallery.innerHTML = "";
+  WORKS.forEach((w, idx) => {
+    if (currentFilter !== "all" && w.cat !== currentFilter) return;
+    const card = document.createElement("article");
+    card.className = "work-card";
+    card.innerHTML = `
+      <div class="work-thumb">
+        <img src="${w.src}" alt="${w.title}" loading="lazy">
+        <span class="work-tag">${w.catLabel}</span>
+      </div>
+      <div class="work-body">
+        <h3 class="work-title">${w.title}</h3>
+        <div class="work-meta">${w.meta}</div>
+      </div>
+    `;
+    card.addEventListener("click", () => openModal(idx));
+    gallery.appendChild(card);
+  });
+}
+
+function openModal(idx) {
+  const w = WORKS[idx];
+  if (!w) return;
+  modalImg.src = w.src;
+  modalImg.alt = w.title;
+  modalTitle.textContent = w.title;
+  modalMeta.textContent = w.meta;
+  modalDesc.textContent = w.desc;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll(".pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    renderGallery();
+  });
+});
+
+document.querySelector(".hero-card").addEventListener("click", () => openModal(0));
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", e => {
+  if (e.target === modal) closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+renderGallery();
+</script>
+</body>
+</html>
