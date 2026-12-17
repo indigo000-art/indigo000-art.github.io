@@ -95,6 +95,47 @@ content:
                     - value: right
                       label: 오른쪽
 
+      - name: menu
+        label: 상단 메뉴 순서 및 설정
+        type: object
+        description: 여기 목록의 순서가 홈페이지 위쪽 메뉴 순서 그대로예요. 항목을 끌어 자리를 바꾸면 메뉴 순서도 바뀝니다.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label}'
+        fields:
+          - name: label
+            label: 표시 이름
+            type: string
+            description: 메뉴에 보일 글자예요. 예) Works, Personal, Books, Shop, Info, Instagram
+          - name: target
+            label: 연결할 화면
+            type: select
+            default: '#works'
+            options:
+              values:
+                - value: '#works'
+                  label: Works (#works)
+                - value: '#personal'
+                  label: Personal (#personal)
+                - value: '#books'
+                  label: Books (#books)
+                - value: '#shop'
+                  label: Shop (#shop)
+                - value: '#info'
+                  label: Info (#info)
+                - value: external
+                  label: 외부 링크 (새 창)
+          - name: url
+            label: 외부 링크 주소
+            type: string
+            description: 연결할 화면을 '외부 링크'로 골랐을 때만 쓰여요. 비워 두면 Info의 인스타그램 주소로 연결됩니다.
+          - name: visible
+            label: 메뉴에 표시
+            type: boolean
+            default: true
+            description: 끄면 메뉴에서 잠시 숨겨 둘 수 있어요.
+
       - name: stats
         label: 첫 화면 숫자 요약
         type: object
@@ -153,6 +194,49 @@ content:
             options:
               multiple: { max: 12 }
               unique: true
+
+      - name: shop
+        label: 샵 상품 (Shop)
+        type: object
+        description: 여기에 올린 상품이 Shop 화면에 카드로 나와요. 검로드(Gumroad) 상품 링크를 넣으면 홈페이지 안에서 바로 결제창이 열립니다.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: 상품명
+            type: string
+          - name: price
+            label: 가격 표시
+            type: string
+            description: 예) $8, 12,000원
+          - name: tag
+            label: 분류 · 형식
+            type: string
+            description: 예) PROCREATE BRUSH, ART PRINT
+          - name: desc
+            label: 상품 설명
+            type: text
+          - name: image
+            label: 대표 이미지
+            type: image
+          - name: details
+            label: 미리보기 · 적용 예시 이미지
+            type: image
+            description: 카드를 눌렀을 때 대표 이미지 아래에 2열로 펼쳐 볼 수 있는 추가 컷이에요.
+            options:
+              multiple: { max: 12 }
+              unique: true
+          - name: buyUrl
+            label: 검로드 상품 링크 또는 구매 URL
+            type: string
+            description: 예) https://인디고아이디.gumroad.com/l/brushpack — 비워 두면 화면에 '준비 중'으로 표시돼요.
+          - name: gumroadOverlay
+            label: 홈페이지 안에서 검로드 결제창 띄우기
+            type: boolean
+            default: true
+            description: 검로드 링크일 때만 적용돼요. 끄면 검로드 페이지가 새 창으로 열립니다.
 
       - name: books
         label: 도서 목록 (Books)

@@ -82,6 +82,39 @@
       }
     ]
   },
+  "menu": [
+    {
+      "label": "Works",
+      "target": "#works",
+      "visible": true
+    },
+    {
+      "label": "Personal",
+      "target": "#personal",
+      "visible": true
+    },
+    {
+      "label": "Books",
+      "target": "#books",
+      "visible": true
+    },
+    {
+      "label": "Shop",
+      "target": "#shop",
+      "visible": true
+    },
+    {
+      "label": "Info",
+      "target": "#info",
+      "visible": true
+    },
+    {
+      "label": "Instagram",
+      "target": "external",
+      "url": "https://www.instagram.com/_in.dig0/",
+      "visible": true
+    }
+  ],
   "stats": [
     {
       "num": "6.1만+",
@@ -114,6 +147,7 @@
       "src": "assets/sunset.jpeg"
     }
   ],
+  "shop": [],
   "books": [
     {
       "name": "미지와 무지",
