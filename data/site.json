@@ -145,6 +145,22 @@
       "title": "퇴근길",
       "cat": "personal",
       "src": "assets/sunset.jpeg"
+    },
+    {
+      "title": "TWS (투어스) 협업 일러스트",
+      "cat": "collab",
+      "catLabel": "외주 · 협업",
+      "meta": "플레디스 엔터테인먼트 · TWS 협업 · 2025",
+      "desc": "플레디스 엔터테인먼트 소속 보이그룹 TWS(투어스)와 함께한 2025년 협업 일러스트 작업입니다. 단체 컷을 대표 이미지로, 멤버 6인(신유·도훈·영재·한진·지훈·경민) 개별 일러스트를 디테일 샷으로 구성했습니다.",
+      "src": "assets/tws-group.jpg",
+      "details": [
+        "assets/tws-shinyu.jpg",
+        "assets/tws-dohoon.jpg",
+        "assets/tws-youngjae.jpg",
+        "assets/tws-hanjin.jpg",
+        "assets/tws-jihoon.jpg",
+        "assets/tws-kyungmin.jpg"
+      ]
     }
   ],
   "shop": [],

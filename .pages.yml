@@ -171,6 +171,8 @@ content:
                   label: 개인작
                 - value: book
                   label: 출판·표지
+                - value: collab
+                  label: 외주·협업
                 - value: sketch
                   label: 러프·스케치
           - name: catLabel
