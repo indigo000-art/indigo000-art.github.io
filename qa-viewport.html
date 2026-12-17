@@ -19,6 +19,17 @@
   f.style.width = w + "px";
   f.style.height = h + "px";
   if (q.get("src")) f.src = q.get("src");
+
+  // 데스크톱 크롬의 두꺼운 스크롤바를 지워 실제 모바일 폭(390px)에 가깝게 봅니다.
+  f.addEventListener("load", () => {
+    try {
+      const doc = f.contentDocument;
+      if (!doc) return;
+      const style = doc.createElement("style");
+      style.textContent = "html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}";
+      doc.head.appendChild(style);
+    } catch (e) { /* 다른 출처면 그냥 둡니다. */ }
+  });
 </script>
 </body>
 </html>
